@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2 · Memory: Can an agent learn from experience without training? — Train the harness, not the model · Vizuara AI Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>  :root{
+    --bg:#ffffff; --ink:#161a20; --mut:#5c626f; --line:#e8eaef; --soft:#f6f7f9;
+    --blue:#2196C9; --mag:#D400BC; --amber:#c9871a; --green:#2f7d5c; --grey:#9AA1AC;
+    --acc:#2196C9;
+    --shadow:0 14px 40px -22px rgba(30,41,59,.30);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;font-size:17px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1,h2,h3{line-height:1.22;font-weight:700;letter-spacing:-.02em}
+  h2{font-size:27px;margin:56px 0 6px}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--acc);margin:56px 0 2px}
+  .eyebrow + h2{margin-top:2px}
+  h3{font-size:19px;margin:26px 0 8px}
+  p{margin:12px 0}
+  .lead{font-size:18.5px;color:var(--mut);max-width:70ch}
+  code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.86em;
+    font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+  header{padding:52px 0 10px;text-align:center;border-bottom:1px solid var(--line)}
+  .title{font-size:44px;letter-spacing:-.03em;margin:0 0 8px}
+  .title .em{color:var(--mag)}
+  .tag{color:var(--mut);font-size:18.5px;margin:0 auto 18px;max-width:720px}
+  .authors{font-size:17px;margin:6px 0 2px}
+  .aff{color:var(--mut);font-size:15px;margin:0 0 20px}
+  .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;transition:.15s;box-shadow:var(--shadow)}
+  .btn:hover{border-color:var(--acc);text-decoration:none;transform:translateY(-1px)}
+  .btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .hero{margin:30px 0 8px;text-align:center}
+  .hero img{width:100%;max-width:880px;border-radius:14px;border:1px solid var(--line);
+    box-shadow:0 18px 48px -20px rgba(30,41,59,.35)}
+  .cap{color:var(--mut);font-size:13.5px;margin:10px auto 0;max-width:720px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+  .stat .n{font-size:27px;font-weight:800;color:var(--mag);letter-spacing:-.02em}
+  .stat .l{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.35}
+  figure{margin:22px 0}
+  figure img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+  figure.wide{width:min(1180px,calc(100vw - 40px));margin-left:50%;transform:translateX(-50%)}
+  figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:70ch;margin-left:auto;margin-right:auto}
+  .two{display:grid;grid-template-columns:0.9fr 1.1fr;gap:36px;align-items:center;margin:14px 0}
+  .two.rev .txt{order:2} .two.rev figure{order:1}
+  .two .txt h2{margin-top:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .callout{border-left:3px solid var(--c,var(--acc));background:var(--soft);border:1px solid var(--line);
+    border-left-width:3px;border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0}
+  .callout .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--acc))}
+  .callout p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .win{color:var(--green);font-weight:700}
+  .lose{color:#A8402F;font-weight:700}
+  pre{background:#12161d;color:#e6e9ef;border-radius:12px;padding:16px 18px;overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6}
+  pre .c{color:#7f8a9e}
+  .bib{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-family:'JetBrains Mono',monospace;font-size:13px;white-space:pre;overflow-x:auto;color:var(--mut)}
+  .toc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:24px 0;font-size:15px}
+  .toc b{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .toc ol{margin:8px 0 2px;padding-left:20px}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 60px;color:var(--mut);font-size:14.5px}
+  video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
+  @media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
+    .two.rev .txt,.two.rev figure{order:unset}.grid2{grid-template-columns:1fr}.title{font-size:33px}}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+  .card{border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;background:#fff;box-shadow:var(--shadow);color:var(--ink);display:block}
+  .card:hover{border-color:var(--mag);text-decoration:none;transform:translateY(-1px)}
+  .card .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mag)}
+  .card h3{margin:6px 0 6px;font-size:18px}
+  .card p{font-size:14.5px;color:var(--mut);margin:6px 0}
+  .card .n{font-size:24px;font-weight:800;color:var(--mag);margin-top:8px}
+  .nav{display:flex;gap:18px;justify-content:center;font-size:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .nav a{color:var(--mut)} .nav a.on{color:var(--mag);font-weight:600}
+  .prompt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.55;max-height:520px;overflow:auto}
+  .prompt.seed{border-left:3px solid var(--grey)} .prompt.best{border-left:3px solid var(--mag)}
+  .concept{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr}}
+</style></head><body>
+<nav class="nav"><a href="index.html">Overview</a><a href="harness.html">0 · Harness</a><a href="gepa.html">1 · Prompt</a><a href="memory.html" class=on>2 · Memory</a><a href="router.html">3 · Router</a><a href="verifier.html">4 · Verifier</a><a href="weights.html">5 · Weights</a><a href="webinar.html">Webinar</a><a href="report.pdf">PDF</a></nav>
+<header><div class="wrap">
+<h1 class="title">Can an agent learn from <span class="em">experience</span> without training?</h1>
+<p class="tag">Chapter 2. An experience memory: before each question, show the frozen agent its most similar past cases. Three ways of deciding what to remember, including one that needs no labels.</p>
+<p class="authors">Rajat Dandekar</p>
+<p class="aff">Vizuara AI Labs · Reinforcement learning for enterprise agent workflows</p>
+</div></header>
+<div class="wrap">
+<style>
+.replay{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:18px 0}
+.replay .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);font-size:13.5px;flex-wrap:wrap}
+.replay .bar b{margin-right:auto}
+.replay button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;cursor:pointer}
+.replay button.on{border-color:var(--mag);color:var(--mag);font-weight:600}
+.replay .q{padding:12px 16px;font-size:14.5px;border-bottom:1px solid var(--line)}
+.replay .cols{display:grid;grid-template-columns:1fr 1fr}
+.replay .col{padding:10px 14px;min-height:260px}
+.replay .col + .col{border-left:1px solid var(--line)}
+.replay .col h4{margin:2px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.replay .turn{font-family:'JetBrains Mono',monospace;font-size:12px;white-space:pre-wrap;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#f6f7f9;border-left:3px solid var(--blue)}
+.replay .turn.final{border-left-color:var(--mag)}
+.replay .obs{font-family:'JetBrains Mono',monospace;font-size:11.5px;white-space:pre-wrap;color:var(--mut);margin:-4px 0 10px 12px}
+.replay .verdict{font-weight:700;font-size:14px;margin-top:6px}
+@media(max-width:820px){.replay .cols{grid-template-columns:1fr}.replay .col + .col{border-left:0;border-top:1px solid var(--line)}}
+
+.cards{grid-template-columns:repeat(3,1fr)} .card .n{font-size:20px;line-height:1.3}
+.runsheet td:first-child{white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mut)}
+.qa dt{font-weight:600;margin-top:14px} .qa dd{margin:4px 0 0 0;color:var(--mut);font-size:15.5px}
+.findings{counter-reset:f;list-style:none;padding:0;margin:18px 0}
+.findings li{counter-increment:f;position:relative;padding:14px 16px 14px 58px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}
+.findings li:before{content:counter(f);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.findings li b{display:block;font-size:17px;margin-bottom:3px} .findings li span{color:var(--mut);font-size:15.5px}
+
+h2.part{font-size:28px;margin:72px 0 10px;text-decoration:underline wavy rgba(212,0,188,.55);text-decoration-thickness:1.5px;text-underline-offset:8px}
+h3.phase{font-size:19px;margin:30px 0 6px}
+.qline{font-weight:650;margin:26px 0 4px;font-size:17.5px}
+.key{color:var(--mag);font-weight:650;text-decoration:underline wavy rgba(212,0,188,.45);text-decoration-thickness:1px;text-underline-offset:5px}
+p.key{font-size:18.5px;margin:18px 0}
+.think,.result{border-radius:10px;padding:13px 18px;margin:18px 0}
+.think{border-left:4px solid var(--blue);background:#EEF7FC;color:#14587A}
+.result{border-left:4px solid var(--mag);background:#FDF0FB}
+.think .k,.result .k{display:block;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.think .k{color:var(--blue)} .result .k{color:var(--mag)}
+.result p,.think p{margin:6px 0}
+.analogy{color:#1B7AA5;font-size:17.5px;margin:22px 0 10px}
+.analogy:before{content:"Analogy. ";font-weight:700}
+.stars{text-align:center;letter-spacing:.7em;color:var(--grey);margin:46px 0 10px;font-size:20px}
+figure.meme{margin:12px auto 0;text-align:center} figure.meme img{max-width:640px;width:100%;border-radius:12px;border:none;box-shadow:var(--shadow)}
+table.calc td:first-child{font-family:'JetBrains Mono',monospace;font-size:13.5px}
+table.calc td.n{white-space:nowrap}
+.lbl{color:var(--green);font-weight:600}
+.trace{border:1px solid var(--line);border-radius:12px;padding:12px 16px 8px;margin:14px 0;background:#fff}
+.trace .th{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+.trace .th b{font-size:15px}
+.trace ol{margin:0;padding-left:0;list-style:none;counter-reset:t}
+.trace li{counter-increment:t;position:relative;padding:5px 0 5px 64px;border-top:1px dashed var(--line);font-size:13px}
+.trace li:before{content:"turn " counter(t);position:absolute;left:0;top:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--green)}
+.trace code{background:none;border:none;padding:0;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.trace .obs{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:12px}
+.trace li.final code{color:var(--mag)}
+.trace .v{font-weight:700} .trace .v.ok{color:var(--green)} .trace .v.no{color:#A8402F}
+.ledger{counter-reset:l;list-style:none;padding:0}
+.ledger li{counter-increment:l;position:relative;padding:10px 14px 10px 50px;margin:8px 0;border:1px solid #CFE6F3;background:#F5FAFD;border-radius:10px}
+.ledger li:before{content:counter(l);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ledger li i{color:#1B7AA5;font-style:normal;font-weight:600}
+.parts{border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:22px 0;background:var(--soft);font-size:15.5px}
+.parts ol{margin:6px 0 0;padding-left:20px}
+.ex{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 16px;margin:16px 0;background:#FFFBF4;font-size:15.5px}
+.ex code{font-size:12.5px}
+</style>
+<div class="stats">
+<div class="stat"><div class="n">60.4%</div><div class="l">no memory (test)</div></div>
+<div class="stat"><div class="n">61.3%</div><div class="l">memory: own past successes</div></div><div class="stat"><div class="n">59.9%</div><div class="l">memory: verifier-approved answers</div></div><div class="stat"><div class="n">62.8%</div><div class="l">memory: expert-written examples</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>The architecture: a notebook in front of a frozen model</li><li>Finding the neighbours of question 139, by hand</li><li>Question 139 with memory</li><li>The numbers on all 599 questions</li><li>Memory without labels</li><li>More examples, side by side</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="arch">Part 1: A notebook in front of a frozen model</h2>
+<p class="lead">People get better at a job partly by remembering what worked last time. An agent can do the same without any training: keep solved cases,
+find the ones most like the new question, and show them as worked examples.</p>
+<p>Systems such as Memento and ACE (2025) frame this as reinforcement learning over a memory instead of over weights. The reward decides what gets written into
+memory; retrieval decides what the agent reads. The model's weights never change. Its notebook does. Here is ours, box by box.</p>
+<figure><img class="concept" src="concepts/arch_memory.svg" alt=""><figcaption><b>Memory, built once, read before every question.</b> Grey is plain code, amber is the decision about what to keep (driven by the reward), magenta is the memory that learns, blue the frozen 4B.</figcaption></figure>
+<p class="qline">What goes into the memory?</p>
+<p>Only the 933 pool questions. Never a test question. For each kept pool question we store its text (question plus evidence) and a query that answers it.
+We compare three rules for deciding what to keep:</p>
+<p><span class="lbl">own</span> the 4B's own final query, kept only if the reward said it was right. 535 of the 933 pool questions qualify. This is the
+honest RL version: the only label is the reward we already compute.<br>
+<span class="lbl">verifier</span> the 4B's own final query, kept if the verifier from <a href="verifier.html">chapter 4</a> trusts it (score ≥ 0.5). No labels at all,
+which is what production usually looks like.<br>
+<span class="lbl">expert</span> the correct query written by the benchmark's authors, for all 933 questions. This is the upper reference: a memory with no
+mistakes in it.</p>
+<p class="qline">How do we find similar questions?</p>
+<p>With TF-IDF, which needs no model at all. Every question becomes a long vector with one number per word and per pair of words. A word gets a high number
+when it appears in this question (TF, term frequency) <i>and</i> is rare across all questions (IDF, inverse document frequency). Two questions are similar
+when they share rare words. We search only questions from the same database and keep the top 3.</p>
+<p class="qline">What does the agent see?</p>
+<p>The 3 retrieved cases, written as worked examples, are placed in front of the usual user message. Everything else, the harness, the system prompt, the
+turn budget, stays exactly as in chapter 0.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="tfidf">Part 2: Finding the neighbours of question 139, by hand</h2>
+<p>Let us take our question and find its nearest neighbour among the 67 pool questions on the bank database.</p>
+<div class="ex"><b>Question 139:</b> How many high-level credit cards have &quot;OWNER&quot; type of disposition? High-level credit cards refers to the cards with the gold type.<br><b>Pool question 194:</b> Provide the IDs and age of the client with high level credit card, which is eligible for loans. the credit card is high-level refers to card.type = &#x27;gold&#x27;; eligible for loans refers to disp.type = &#x27;OWNER&#x27;</div>
+<p>First, the IDF part. "the" appears in most questions, so its weight is low: idf = 1.15. "high level" appears in very few, so idf = 7.24.
+That is the whole trick: rare words count, common words hardly do. Both vectors are scaled to length 1, so the cosine similarity is simply the sum, over shared
+words, of the two weights multiplied:</p>
+<table class="calc"><tr><th>shared term</th><th>idf</th><th>weight in Q139</th><th>weight in Q194</th><th>product</th></tr><tr><td class="">“high level”</td><td class="">7.24</td><td class="">0.315</td><td class="">0.242</td><td class="n">0.315 × 0.242 = 0.0763</td></tr><tr><td class="">“high”</td><td class="">6.14</td><td class="">0.267</td><td class="">0.206</td><td class="n">0.267 × 0.206 = 0.0549</td></tr><tr><td class="">“credit”</td><td class="">5.63</td><td class="">0.245</td><td class="">0.188</td><td class="n">0.245 × 0.188 = 0.0461</td></tr><tr><td class="">“level credit”</td><td class="">7.24</td><td class="">0.315</td><td class="">0.143</td><td class="n">0.315 × 0.143 = 0.0450</td></tr><tr><td class="">“level”</td><td class="">4.22</td><td class="">0.184</td><td class="">0.141</td><td class="n">0.184 × 0.141 = 0.0260</td></tr><tr><td class="">“type”</td><td class="">3.87</td><td class="">0.168</td><td class="">0.130</td><td class="n">0.168 × 0.130 = 0.0218</td></tr><tr><td class="">“gold”</td><td class="">6.39</td><td class="">0.164</td><td class="">0.126</td><td class="n">0.164 × 0.126 = 0.0207</td></tr><tr><td class="">“owner”</td><td class="">5.24</td><td class="">0.135</td><td class="">0.104</td><td class="n">0.135 × 0.104 = 0.0140</td></tr><tr><td class="">6 common words (with, the, refers to, refers, to, of)</td><td class="">≈ 1.2–2.5</td><td class=""></td><td class=""></td><td class="n">0.0111</td></tr><tr><td class=""><b>cosine similarity = sum of the column</b></td><td class=""></td><td class=""></td><td class=""></td><td class="n"><b>0.316</b></td></tr></table>
+<p>"High level", "credit", "gold" and "owner" carry most of the similarity. The three nearest pool questions are:</p>
+<table class="calc"><tr><th>neighbour</th><th>similarity</th></tr><tr><td class="">question 194: Provide the IDs and age of the client with high level credit card, which is eligible for loans.</td><td class="n">cosine 0.316</td></tr><tr><td class="">question 143: What are the accounts that have gold credit cards?</td><td class="n">cosine 0.251</td></tr><tr><td class="">question 146: Who are the female account holders who own credit cards and also have loans?</td><td class="n">cosine 0.132</td></tr></table>
+<p>Now look at what neighbour 1 carries with it: its evidence says <code>card.type = 'gold'</code> and <code>disp.type = 'OWNER'</code>, exactly the two facts our
+question needs, and its correct query joins <code>disp</code> to <code>card</code> on <code>disp_id</code>, exactly the join the 4B kept missing.</p>
+<p class="key">Simple word counting found, among 67 questions, the one that contains the missing join!</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 3: Question 139 with memory</h2>
+<p>This is the block the agent reads before the question (expert memory):</p>
+<pre style="white-space:pre-wrap;font-size:12px">Worked examples on this database: similar questions with a correct query. Reuse what helps; the new question may differ.
+1. Question: Provide the IDs and age of the client with high level credit card, which is eligible for loans.
+   Evidence: the credit card is high-level refers to card.type = &#x27;gold&#x27;; eligible for loans refers to disp.type = &#x27;OWNER&#x27;
+   Query: SELECT T1.client_id, STRFTIME(&#x27;%Y&#x27;, CURRENT_TIMESTAMP) - STRFTIME(&#x27;%Y&#x27;, T3.birth_date) FROM disp AS T1 INNER JOIN card AS T2 ON T2.disp_id = T1.disp_id INNER JOIN client AS T3 ON T1.client_id = T3.client_id WHERE T2.type = &#x27;gold&#x27; AND T1.type = &#x27;OWNER&#x27;
+2. Question: What are the accounts that have gold credit cards?
+   Evidence: (none)
+   Query: SELECT T2.account_id FROM disp AS T2 INNER JOIN card AS T1 ON T1.disp_id = T2.disp_id WHERE T1.type = &#x27;gold&#x27;
+3. Question: Who are the female account holders who own credit cards and also have loans?
+   Evidence: Female refers to gender = &#x27;F&#x27;
+   Query: SELECT T1.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T5 ON T2.account_id = T5.account_id INNER JOIN loan AS T3 ON T5.account_id = T3.account_id INNER JOIN card AS T4 ON T2.disp_id = T4.disp_id WHERE T1.gender = &#x27;F&#x27;</pre>
+<div class="trace"><div class="th"><b>No memory (chapter 0)</b><span>4 turns · 3,994 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<div class="trace"><div class="th"><b>Memory: expert-written examples</b><span>2 turns · 2,594 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<div class="trace"><div class="th"><b>Memory: own past successes</b><span>2 turns · 2,426 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<div class="trace"><div class="th"><b>Memory: verifier-approved answers</b><span>2 turns · 2,449 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT c.type, d.type FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = &#x27;gold&#x27;;</code><br><span class="obs">→ 88 rows, columns type, type</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = &#x27;gold&#x27; AND d.type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<p>All three memories turn the question around. The own and verifier memories do not even contain question 194 (the 4B got it wrong, so it never entered
+them), but each still holds at least one query joining <code>card</code> to <code>disp</code> on <code>disp_id</code>, and that is enough.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">no memory: 3,836 + 158 tokens, 4 turns</td><td class="n">reward 0</td></tr><tr><td class="">expert memory: 2,518 + 76 tokens, 2 turns</td><td class="n">reward 1</td></tr><tr><td class="">tokens saved on this question: 1 − 2,594 / 3,994</td><td class="n">35%</td></tr></table>
+<p class="key">Three worked examples turned a wrong answer in 4 turns into a right one in 2!</p>
+<p class="analogy">A new analyst who finds last month's report on the same table in the shared drive copies the join instead of guessing it.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="numbers">Part 4: The numbers on all 599 questions</h2>
+<p>One question is a story. Let us count.</p>
+<table><tr><th>memory</th><th>test accuracy</th><th>vs no memory</th><th>tokens / question</th><th>fixed / broken</th></tr><tr><td class="">no memory (seed prompt)</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.8, 64.1]</span></td><td class="n ">—</td><td class="n ">3,117</td><td class="n ">—</td></tr><tr><td class="">own past successes</td><td class="n ">61.3% <span style='color:var(--mut);font-size:.85em'>[57.3, 65.1]</span></td><td class="n ">+0.8 pts <span style='color:var(--mut);font-size:.85em'>[-2.5, +4.2]</span></td><td class="n ">3,425</td><td class="n ">53 / 48</td></tr><tr><td class="">verifier-approved answers</td><td class="n ">59.9% <span style='color:var(--mut);font-size:.85em'>[55.9, 63.8]</span></td><td class="n ">-0.5 pts <span style='color:var(--mut);font-size:.85em'>[-3.7, +2.8]</span></td><td class="n ">3,435</td><td class="n ">49 / 52</td></tr><tr><td class="">expert-written examples</td><td class="n ">62.8% <span style='color:var(--mut);font-size:.85em'>[58.9, 66.8]</span></td><td class="n ">+2.3 pts <span style='color:var(--mut);font-size:.85em'>[-1.3, +6.0]</span></td><td class="n ">3,686</td><td class="n ">63 / 49</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">own past successes: 53 fixed − 48 broken = 5, / 599</td><td class="n">+0.8 points</td></tr><tr><td class="">verifier-approved answers: 49 fixed − 52 broken = -3, / 599</td><td class="n">-0.5 points</td></tr><tr><td class="">expert-written examples: 63 fixed − 49 broken = 14, / 599</td><td class="n">+2.3 points</td></tr><tr><td class="">extra tokens, expert memory: 3,686 / 3,117</td><td class="n">+18%</td></tr></table>
+<p>Look at the fixed and broken columns. Memory is not a gentle nudge. The expert memory changes the outcome of 112 questions to gain
+14. Examples help when the neighbour really needs the same query, and can mislead when it only shares words with
+the new question: the agent then copies a query of the wrong shape.</p>
+<div class="result"><span class="k">The result</span><p>Expert-written memory: <span class='key'>+2.3 pts <span style='color:var(--mut);font-size:.85em'>[-1.3, +6.0]</span></span>. The agent's own successes: <span class='key'>+0.8 pts <span style='color:var(--mut);font-size:.85em'>[-2.5, +4.2]</span></span>. All three intervals include zero: memory helps a little, and how good the notes are decides how much.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="labelfree">Part 5: Memory without labels</h2>
+<p>In production we rarely know which past answers were right. So, can the agent fill its notebook using only the verifier's opinion?</p>
+<p>The verifier from chapter 4 scored all 933 pool answers. We kept every answer it trusted (score ≥ 0.5).</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">answers the verifier trusted</td><td class="n">530</td></tr><tr><td class="">of those, actually correct: 530 × 0.742</td><td class="n">393</td></tr><tr><td class="">actually wrong: 530 − 393</td><td class="n">137</td></tr><tr><td class="">wrong notes per note: 137 / 530</td><td class="n">26%</td></tr><tr><td class="">test: 49 fixed − 52 broken</td><td class="n">-0.5 points</td></tr></table>
+<p class="key">One note in four was wrong, and the memory taught mistakes as often as fixes!</p>
+<figure class="meme"><img src="memes/meme_notes.png" alt="A notebook of notes to self, 393 right and 137 wrong"></figure>
+<p class="analogy">A notebook of “things that worked” is only as good as whoever decided what worked; if a quarter of the entries are wrong, the new hire copies the wrong ones too.</p>
+<p>Question 139 was lucky: the verifier-approved memory still got it right. On average it did not help. Memory without labels needs a better judge than ours.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="replay">Part 6: More examples, side by side</h2>
+<p>Test questions the agent got wrong without memory and right with the expert memory. The note on the right shows the three examples it was shown.</p>
+<div class="replay" id="replay-memory" data-src="data/replay_memory.json"></div>
+
+<h2 class="part" id="honesty">Part 7: What this does not show</h2>
+<p><b>Our retrieval is the simplest possible.</b> Word overlap within the same database. Embedding retrieval, retrieving by SQL pattern, or writing lessons instead of
+raw examples (as ACE does) may do better.<br>
+<b>The memory is frozen at the pool.</b> A production memory grows with every answered question. Our test questions never write to it, so this understates a live
+system and overstates nothing.<br>
+<b>Gains do not add up with routing.</b> See the <a href="router.html#stack">full stack</a>: the questions memory fixes are mostly ones the 235B also fixes.</p>
+<div class="think"><span class="k">Next</span><p>So far every method tried to make the 4B itself better. But we also have a 235B model that gets 67.8% on its own. What if, instead of improving the 4B, we learned <i>when to ask the bigger model</i>? That is chapter 3.</p></div>
+
+<script>
+document.querySelectorAll('.replay[data-src]').forEach(async function(el){
+  const data=await (await fetch(el.dataset.src)).json();
+  let i=0;
+  const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function col(t,label,color){
+    let h=`<h4 style="color:${color}">${label}</h4>`;
+    if(t.note) h+=`<div class="obs" style="margin:0 0 8px">${esc(t.note)}</div>`;
+    t.turns.forEach((s,k)=>{
+      const fin=s.action==='final';
+      h+=`<div class="turn ${fin?'final':''}">${k+1}. ${fin?'final':esc(s.action)}: ${esc(s.sql||s.assistant)}</div>`;
+      if(s.observation) h+=`<div class="obs">→ ${esc(s.observation)}</div>`;
+    });
+    h+=`<div class="verdict" style="color:${t.correct?'#2F7D5C':'#A8402F'}">${t.correct?'✓ correct':'✗ wrong'} — ${esc(t.final_preview.split('\n').slice(0,2).join(' · '))}</div>`;
+    return h;
+  }
+  function draw(){
+    const r=data.items[i];
+    el.innerHTML=`<div class="bar"><b>${esc(data.title)}</b>${data.items.map((_,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k+1}</button>`).join('')}</div>
+      <div class="q"><b>${esc(r.db_id)}</b> · ${esc(r.question)}<br><span style="color:var(--mut);font-size:13px">Evidence: ${esc(r.evidence||'(none)')}</span>${r.gold?`<br><span style="color:var(--mut);font-size:13px">Gold answer: ${esc(r.gold)}</span>`:''}</div>
+      <div class="cols"><div class="col">${col(r.a,data.a_label,'#5C626F')}</div><div class="col">${col(r.b,data.b_label,'#D400BC')}</div></div>`;
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw();});
+  }
+  draw();
+});
+</script>
+
+</div>
+<footer><div class="wrap">Vizuara AI Labs · 2026 · Every number and chart on this site is produced by <code>analyze.py</code> from the Modal run files. Architecture diagrams carry no measurements; memes and traces carry real numbers from the runs.
+Built on: BIRD (Li et al., NeurIPS 2023) · GEPA (Agrawal et al., 2025) · LinUCB (Li et al., WWW 2010) · STaR (Zelikman et al., 2022) · LoRA (Hu et al., 2021) · Qwen3 (Qwen team, 2025) · Claude (Anthropic) · vLLM · Modal.</div></footer>
+</body></html>

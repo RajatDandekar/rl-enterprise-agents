@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs><rect width="900" height="360" fill="#fff"/>
+<rect x="30" y="140" width="150" height="70" rx="8" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<text x="105" y="170" text-anchor="middle" class="s b m">Current prompt</text><text x="105" y="188" text-anchor="middle" class="xs">picked from the Pareto pool</text>
+<line x1="182" y1="175" x2="236" y2="175" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="240" y="140" width="160" height="70" rx="8" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="320" y="170" text-anchor="middle" class="s b">Frozen 4B agent</text><text x="320" y="188" text-anchor="middle" class="xs">runs 6 training questions</text>
+<line x1="402" y1="175" x2="456" y2="175" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="460" y="140" width="170" height="70" rx="8" fill="#FDF3E6" stroke="#E39A3E" stroke-width="1.8"/>
+<text x="545" y="166" text-anchor="middle" class="s b am">Execution feedback</text><text x="545" y="184" text-anchor="middle" class="xs">its trace, its result,</text><text x="545" y="198" text-anchor="middle" class="xs">the correct query and result</text>
+<line x1="632" y1="175" x2="686" y2="175" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="690" y="140" width="180" height="70" rx="8" fill="#fff" stroke="#1F1E1A" stroke-width="1.4"/>
+<text x="780" y="166" text-anchor="middle" class="s b">Reflection model</text><text x="780" y="184" text-anchor="middle" class="xs">reads the failures, writes</text><text x="780" y="198" text-anchor="middle" class="xs">a better prompt in plain English</text>
+<path d="M780 212 V 290 H 560" fill="none" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<polygon points="490,262 556,290 490,318 424,290" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<text x="490" y="287" text-anchor="middle" class="xs b" style="fill:#1F1E1A">better on the</text><text x="490" y="300" text-anchor="middle" class="xs b" style="fill:#1F1E1A">same 6?</text>
+<path d="M424 290 H 105 V 212" fill="none" stroke="#D400BC" stroke-width="1.8" marker-end="url(#am)"/>
+<text x="260" y="282" text-anchor="middle" class="s m b">yes: score it on validation, add to the pool</text>
+<text x="490" y="340" text-anchor="middle" class="xs">no: throw it away</text>
+<text x="30" y="60" class="s b">The policy is a paragraph of English. The gradient is a paragraph of criticism.</text>
+<text x="30" y="82" class="xs">Every accepted prompt joins a pool. GEPA keeps any prompt that is the best on at least one validation question (a Pareto set), so rare good ideas survive.</text>
+</svg>

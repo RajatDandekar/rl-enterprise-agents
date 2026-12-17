@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs>
+<rect width="900" height="320" fill="#fff"/>
+<text x="30" y="36" class="s b">When you can touch the weights: keep only the agent's rewarded attempts and fine-tune a small adapter on them.</text>
+<rect x="30" y="120" width="140" height="64" rx="10" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="100" y="149" text-anchor="middle" class="s b">4B agent</text><text x="100" y="166" text-anchor="middle" class="xs">8 attempts per question</text>
+<g stroke-width="1.6"><line x1="200" y1="82" x2="370" y2="82" stroke="#9AA1AC"/><line x1="200" y1="112" x2="370" y2="112" stroke="#E39A3E"/><line x1="200" y1="142" x2="370" y2="142" stroke="#9AA1AC"/><line x1="200" y1="172" x2="370" y2="172" stroke="#E39A3E"/><line x1="200" y1="202" x2="370" y2="202" stroke="#9AA1AC"/><line x1="200" y1="232" x2="370" y2="232" stroke="#9AA1AC"/></g>
+<g font-size="12"><text x="378" y="86" style="fill:#9AA1AC">✗</text><text x="378" y="116" style="fill:#E39A3E">✓</text><text x="378" y="146" style="fill:#9AA1AC">✗</text><text x="378" y="176" style="fill:#E39A3E">✓</text><text x="378" y="206" style="fill:#9AA1AC">✗</text><text x="378" y="236" style="fill:#9AA1AC">✗</text></g>
+<line x1="172" y1="152" x2="196" y2="152" stroke="#1F1E1A" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M420 80 L 520 130 L 520 175 L 420 225 Z" fill="#FDF3E6" stroke="#E39A3E" stroke-width="1.6"/>
+<text x="470" y="148" text-anchor="middle" class="xs am">keep the</text><text x="470" y="162" text-anchor="middle" class="xs am">rewarded ones</text>
+<line x1="522" y1="152" x2="600" y2="152" stroke="#E39A3E" stroke-width="1.8" marker-end="url(#aa)"/>
+<rect x="604" y="112" width="186" height="80" rx="10" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<rect x="604" y="112" width="12" height="80" rx="3" fill="#D400BC"/>
+<text x="702" y="145" text-anchor="middle" class="s b">4B + adapter</text><text x="702" y="163" text-anchor="middle" class="xs m">LoRA: a thin learned layer</text>
+<path d="M680 194 V 280 H 100 V 188" fill="none" stroke="#1F1E1A" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="390" y="300" text-anchor="middle" class="xs">repeat with the improved agent (we ran one round)</text>
+</svg>

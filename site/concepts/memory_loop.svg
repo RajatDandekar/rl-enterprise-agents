@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs>
+<rect width="900" height="330" fill="#fff"/>
+<text x="30" y="36" class="s b">Remember what worked. Before each new question, show the agent its most similar past successes.</text>
+<rect x="30" y="90" width="210" height="170" rx="10" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<text x="135" y="114" text-anchor="middle" class="s b m">Memory</text><text x="135" y="131" text-anchor="middle" class="xs">past questions + the query that worked</text>
+<g fill="#fff" stroke="#D400BC" stroke-width="1.2"><rect x="50" y="144" width="170" height="24" rx="4"/><rect x="50" y="174" width="170" height="24" rx="4"/><rect x="50" y="204" width="170" height="24" rx="4"/></g>
+<text x="60" y="161" class="mono">Q: top school by math…</text><text x="60" y="191" class="mono">Q: phone of school…</text><text x="60" y="221" class="mono">Q: FRPM count for…</text>
+<text x="135" y="248" text-anchor="middle" class="xs">only answers the reward approved</text>
+<rect x="330" y="52" width="230" height="40" rx="8" fill="#fff" stroke="#1F1E1A" stroke-width="1.2"/>
+<text x="445" y="77" text-anchor="middle" class="s">New question arrives</text>
+<line x1="330" y1="80" x2="244" y2="140" stroke="#D400BC" stroke-width="1.6" marker-end="url(#am)"/>
+<text x="292" y="166" text-anchor="middle" class="xs" style="fill:#D400BC">3 most similar</text>
+<line x1="242" y1="175" x2="340" y2="175" stroke="#D400BC" stroke-width="1.6" marker-end="url(#am)"/>
+<rect x="344" y="135" width="200" height="80" rx="10" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="444" y="168" text-anchor="middle" class="s b">Frozen 4B agent</text><text x="444" y="186" text-anchor="middle" class="xs">question + 3 worked examples</text>
+<line x1="445" y1="94" x2="445" y2="131" stroke="#1F1E1A" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="546" y1="175" x2="636" y2="175" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="640" y="145" width="120" height="60" rx="8" fill="#FDF3E6" stroke="#E39A3E" stroke-width="1.8"/>
+<text x="700" y="171" text-anchor="middle" class="s b am">reward</text><text x="700" y="188" text-anchor="middle" class="xs">right rows?</text>
+<line x1="762" y1="175" x2="850" y2="175" stroke="#2F7D5C" stroke-width="1.8" marker-end="url(#a)"/><text x="806" y="165" text-anchor="middle" class="xs" style="fill:#2F7D5C">answer</text>
+<path d="M700 207 V 290 H 135 V 264" fill="none" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<text x="420" y="312" text-anchor="middle" class="s b am">if correct, store it: the memory grows with use, the weights never change</text>
+</svg>

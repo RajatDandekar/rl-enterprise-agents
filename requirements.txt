@@ -1,0 +1,9 @@
+# Local machine (Python 3.12). GPU work runs on Modal; its image installs vLLM itself (see modal_app.py).
+modal>=1.7
+gepa==0.1.4
+anthropic>=2.0
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+matplotlib>=3.9
+pytest>=8

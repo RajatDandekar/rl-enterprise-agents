@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs>
+<rect width="900" height="330" fill="#fff"/>
+<text x="30" y="36" class="s b">The harness is everything around the model: the tools it may call, how many turns it gets, and what it checks.</text>
+<rect x="30" y="120" width="150" height="70" rx="10" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="105" y="151" text-anchor="middle" class="s b">Frozen 4B agent</text><text x="105" y="169" text-anchor="middle" class="xs">writes one action a turn</text>
+<rect x="260" y="70" width="330" height="190" rx="12" fill="#fff" stroke="#1F1E1A" stroke-width="1.4"/>
+<text x="425" y="96" text-anchor="middle" class="s b">Harness</text>
+<g fill="#F6F7F9" stroke="#9AA1AC" stroke-width="1"><rect x="282" y="110" width="286" height="36" rx="6"/><rect x="282" y="154" width="286" height="36" rx="6"/><rect x="282" y="198" width="286" height="44" rx="6"/></g>
+<text x="296" y="133" class="s">tool: run a read-only SQL query</text><text x="296" y="177" class="s">turn budget: at most N turns</text>
+<text x="296" y="218" class="s">check the final answer:</text><text x="296" y="234" class="xs">does it run? if not, show the error, try again</text>
+<line x1="182" y1="145" x2="256" y2="145" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M260 230 H 210 V 190" fill="none" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<text x="214" y="252" text-anchor="end" class="xs am">error shown</text>
+<line x1="592" y1="128" x2="668" y2="128" stroke="#1F1E1A" stroke-width="1.4" marker-end="url(#a)"/>
+<g stroke="#2196C9" stroke-width="1.6" fill="#EAF5FB"><path d="M672 112 v34 a34 9 0 0 0 68 0 v-34"/><ellipse cx="706" cy="112" rx="34" ry="9"/></g>
+<text x="706" y="172" text-anchor="middle" class="xs">company database</text>
+<rect x="640" y="214" width="150" height="30" rx="6" fill="#fff" stroke="#9AA1AC" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="715" y="234" text-anchor="middle" class="mono" style="fill:#5C626F">&lt;final&gt;0.904&lt;/final&gt;</text>
+<line x1="638" y1="229" x2="594" y2="222" stroke="#9AA1AC" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="715" y="262" text-anchor="middle" class="xs">a value, not a query: caught here</text>
+<text x="30" y="306" class="xs">Nothing in this box is learned, yet changing it moved accuracy more than every learning method on this site.</text>
+</svg>

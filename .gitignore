@@ -1,0 +1,16 @@
+.venv/
+.venv-*/
+__pycache__/
+.pytest_cache/
+.DS_Store
+logs/
+pb_out/
+site/.vercel/
+.env
+.env.*
+run_with_key.sh
+results/gold.pkl
+results/runs/gepa_s0/
+results/runs/*/gepa_state/
+results/runs/smoke*.jsonl
+results/smoke_small.jsonl

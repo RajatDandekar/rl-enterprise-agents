@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs><rect width="900" height="320" fill="#fff"/>
+<text x="30" y="36" class="s b">Training: label every past answer by execution. Inference: score N fresh answers, let the scores vote.</text>
+<rect x="30" y="120" width="140" height="60" rx="8" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="100" y="146" text-anchor="middle" class="s b">Frozen 4B agent</text><text x="100" y="163" text-anchor="middle" class="xs">sampled N times</text>
+<g font-size="11">
+<line x1="172" y1="150" x2="222" y2="80" stroke="#1F1E1A" stroke-width="1.2"/><line x1="172" y1="150" x2="222" y2="125" stroke="#1F1E1A" stroke-width="1.2"/><line x1="172" y1="150" x2="222" y2="170" stroke="#1F1E1A" stroke-width="1.2"/><line x1="172" y1="150" x2="222" y2="215" stroke="#1F1E1A" stroke-width="1.2"/>
+</g>
+<g fill="#fff" stroke="#2196C9" stroke-width="1.4"><rect x="224" y="66" width="200" height="28" rx="5"/><rect x="224" y="111" width="200" height="28" rx="5"/><rect x="224" y="156" width="200" height="28" rx="5"/><rect x="224" y="201" width="200" height="28" rx="5"/></g>
+<text x="234" y="85" class="mono">SQL a → rows A</text><text x="234" y="130" class="mono">SQL b → rows A</text><text x="234" y="175" class="mono">SQL c → rows B</text><text x="234" y="220" class="mono">SQL d → error</text>
+<line x1="428" y1="148" x2="488" y2="148" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="492" y="110" width="160" height="76" rx="8" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<text x="572" y="136" text-anchor="middle" class="s b m">Verifier</text><text x="572" y="154" text-anchor="middle" class="xs">a small Qwen3 classifier:</text><text x="572" y="169" text-anchor="middle" class="xs">how likely is this correct?</text>
+<line x1="654" y1="148" x2="714" y2="148" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="718" y="100" width="160" height="96" rx="8" fill="#fff" stroke="#1F1E1A" stroke-width="1.4"/>
+<text x="798" y="124" text-anchor="middle" class="s b">weighted vote</text>
+<text x="734" y="148" class="mono">rows A</text><rect x="790" y="139" width="70" height="11" fill="#D400BC"/><text x="734" y="166" class="mono">rows B</text><rect x="790" y="157" width="16" height="11" fill="#D400BC"/><text x="734" y="184" class="mono">error</text><rect x="790" y="175" width="2" height="11" fill="#D400BC"/>
+<line x1="798" y1="198" x2="798" y2="240" stroke="#2F7D5C" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="798" y="258" text-anchor="middle" class="s b" style="fill:#2F7D5C">answer: rows A</text>
+<path d="M572 290 H 360" fill="none" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<line x1="572" y1="290" x2="572" y2="190" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<text x="356" y="294" text-anchor="end" class="s b am">trained on execution labels from past questions</text>
+</svg>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0 · Harness: Why did the same agent score 26%, then 60%? — Train the harness, not the model · Vizuara AI Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>  :root{
+    --bg:#ffffff; --ink:#161a20; --mut:#5c626f; --line:#e8eaef; --soft:#f6f7f9;
+    --blue:#2196C9; --mag:#D400BC; --amber:#c9871a; --green:#2f7d5c; --grey:#9AA1AC;
+    --acc:#2196C9;
+    --shadow:0 14px 40px -22px rgba(30,41,59,.30);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;font-size:17px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1,h2,h3{line-height:1.22;font-weight:700;letter-spacing:-.02em}
+  h2{font-size:27px;margin:56px 0 6px}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--acc);margin:56px 0 2px}
+  .eyebrow + h2{margin-top:2px}
+  h3{font-size:19px;margin:26px 0 8px}
+  p{margin:12px 0}
+  .lead{font-size:18.5px;color:var(--mut);max-width:70ch}
+  code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.86em;
+    font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+  header{padding:52px 0 10px;text-align:center;border-bottom:1px solid var(--line)}
+  .title{font-size:44px;letter-spacing:-.03em;margin:0 0 8px}
+  .title .em{color:var(--mag)}
+  .tag{color:var(--mut);font-size:18.5px;margin:0 auto 18px;max-width:720px}
+  .authors{font-size:17px;margin:6px 0 2px}
+  .aff{color:var(--mut);font-size:15px;margin:0 0 20px}
+  .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;transition:.15s;box-shadow:var(--shadow)}
+  .btn:hover{border-color:var(--acc);text-decoration:none;transform:translateY(-1px)}
+  .btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .hero{margin:30px 0 8px;text-align:center}
+  .hero img{width:100%;max-width:880px;border-radius:14px;border:1px solid var(--line);
+    box-shadow:0 18px 48px -20px rgba(30,41,59,.35)}
+  .cap{color:var(--mut);font-size:13.5px;margin:10px auto 0;max-width:720px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+  .stat .n{font-size:27px;font-weight:800;color:var(--mag);letter-spacing:-.02em}
+  .stat .l{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.35}
+  figure{margin:22px 0}
+  figure img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+  figure.wide{width:min(1180px,calc(100vw - 40px));margin-left:50%;transform:translateX(-50%)}
+  figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:70ch;margin-left:auto;margin-right:auto}
+  .two{display:grid;grid-template-columns:0.9fr 1.1fr;gap:36px;align-items:center;margin:14px 0}
+  .two.rev .txt{order:2} .two.rev figure{order:1}
+  .two .txt h2{margin-top:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .callout{border-left:3px solid var(--c,var(--acc));background:var(--soft);border:1px solid var(--line);
+    border-left-width:3px;border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0}
+  .callout .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--acc))}
+  .callout p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .win{color:var(--green);font-weight:700}
+  .lose{color:#A8402F;font-weight:700}
+  pre{background:#12161d;color:#e6e9ef;border-radius:12px;padding:16px 18px;overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6}
+  pre .c{color:#7f8a9e}
+  .bib{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-family:'JetBrains Mono',monospace;font-size:13px;white-space:pre;overflow-x:auto;color:var(--mut)}
+  .toc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:24px 0;font-size:15px}
+  .toc b{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .toc ol{margin:8px 0 2px;padding-left:20px}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 60px;color:var(--mut);font-size:14.5px}
+  video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
+  @media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
+    .two.rev .txt,.two.rev figure{order:unset}.grid2{grid-template-columns:1fr}.title{font-size:33px}}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+  .card{border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;background:#fff;box-shadow:var(--shadow);color:var(--ink);display:block}
+  .card:hover{border-color:var(--mag);text-decoration:none;transform:translateY(-1px)}
+  .card .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mag)}
+  .card h3{margin:6px 0 6px;font-size:18px}
+  .card p{font-size:14.5px;color:var(--mut);margin:6px 0}
+  .card .n{font-size:24px;font-weight:800;color:var(--mag);margin-top:8px}
+  .nav{display:flex;gap:18px;justify-content:center;font-size:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .nav a{color:var(--mut)} .nav a.on{color:var(--mag);font-weight:600}
+  .prompt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.55;max-height:520px;overflow:auto}
+  .prompt.seed{border-left:3px solid var(--grey)} .prompt.best{border-left:3px solid var(--mag)}
+  .concept{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr}}
+</style></head><body>
+<nav class="nav"><a href="index.html">Overview</a><a href="harness.html" class=on>0 · Harness</a><a href="gepa.html">1 · Prompt</a><a href="memory.html">2 · Memory</a><a href="router.html">3 · Router</a><a href="verifier.html">4 · Verifier</a><a href="weights.html">5 · Weights</a><a href="webinar.html">Webinar</a><a href="report.pdf">PDF</a></nav>
+<header><div class="wrap">
+<h1 class="title">Why did the same agent score <span class="em">26%</span>, then 60%?</h1>
+<p class="tag">Chapter 0. Before any learning, the code around the model decides what the reward measures. One sentence and one check took the same frozen agent from 26.2% to 60.4%.</p>
+<p class="authors">Rajat Dandekar</p>
+<p class="aff">Vizuara AI Labs · Reinforcement learning for enterprise agent workflows</p>
+</div></header>
+<div class="wrap">
+<style>
+.replay{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:18px 0}
+.replay .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);font-size:13.5px;flex-wrap:wrap}
+.replay .bar b{margin-right:auto}
+.replay button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;cursor:pointer}
+.replay button.on{border-color:var(--mag);color:var(--mag);font-weight:600}
+.replay .q{padding:12px 16px;font-size:14.5px;border-bottom:1px solid var(--line)}
+.replay .cols{display:grid;grid-template-columns:1fr 1fr}
+.replay .col{padding:10px 14px;min-height:260px}
+.replay .col + .col{border-left:1px solid var(--line)}
+.replay .col h4{margin:2px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.replay .turn{font-family:'JetBrains Mono',monospace;font-size:12px;white-space:pre-wrap;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#f6f7f9;border-left:3px solid var(--blue)}
+.replay .turn.final{border-left-color:var(--mag)}
+.replay .obs{font-family:'JetBrains Mono',monospace;font-size:11.5px;white-space:pre-wrap;color:var(--mut);margin:-4px 0 10px 12px}
+.replay .verdict{font-weight:700;font-size:14px;margin-top:6px}
+@media(max-width:820px){.replay .cols{grid-template-columns:1fr}.replay .col + .col{border-left:0;border-top:1px solid var(--line)}}
+
+.cards{grid-template-columns:repeat(3,1fr)} .card .n{font-size:20px;line-height:1.3}
+.runsheet td:first-child{white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mut)}
+.qa dt{font-weight:600;margin-top:14px} .qa dd{margin:4px 0 0 0;color:var(--mut);font-size:15.5px}
+.findings{counter-reset:f;list-style:none;padding:0;margin:18px 0}
+.findings li{counter-increment:f;position:relative;padding:14px 16px 14px 58px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}
+.findings li:before{content:counter(f);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.findings li b{display:block;font-size:17px;margin-bottom:3px} .findings li span{color:var(--mut);font-size:15.5px}
+
+h2.part{font-size:28px;margin:72px 0 10px;text-decoration:underline wavy rgba(212,0,188,.55);text-decoration-thickness:1.5px;text-underline-offset:8px}
+h3.phase{font-size:19px;margin:30px 0 6px}
+.qline{font-weight:650;margin:26px 0 4px;font-size:17.5px}
+.key{color:var(--mag);font-weight:650;text-decoration:underline wavy rgba(212,0,188,.45);text-decoration-thickness:1px;text-underline-offset:5px}
+p.key{font-size:18.5px;margin:18px 0}
+.think,.result{border-radius:10px;padding:13px 18px;margin:18px 0}
+.think{border-left:4px solid var(--blue);background:#EEF7FC;color:#14587A}
+.result{border-left:4px solid var(--mag);background:#FDF0FB}
+.think .k,.result .k{display:block;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.think .k{color:var(--blue)} .result .k{color:var(--mag)}
+.result p,.think p{margin:6px 0}
+.analogy{color:#1B7AA5;font-size:17.5px;margin:22px 0 10px}
+.analogy:before{content:"Analogy. ";font-weight:700}
+.stars{text-align:center;letter-spacing:.7em;color:var(--grey);margin:46px 0 10px;font-size:20px}
+figure.meme{margin:12px auto 0;text-align:center} figure.meme img{max-width:640px;width:100%;border-radius:12px;border:none;box-shadow:var(--shadow)}
+table.calc td:first-child{font-family:'JetBrains Mono',monospace;font-size:13.5px}
+table.calc td.n{white-space:nowrap}
+.lbl{color:var(--green);font-weight:600}
+.trace{border:1px solid var(--line);border-radius:12px;padding:12px 16px 8px;margin:14px 0;background:#fff}
+.trace .th{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+.trace .th b{font-size:15px}
+.trace ol{margin:0;padding-left:0;list-style:none;counter-reset:t}
+.trace li{counter-increment:t;position:relative;padding:5px 0 5px 64px;border-top:1px dashed var(--line);font-size:13px}
+.trace li:before{content:"turn " counter(t);position:absolute;left:0;top:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--green)}
+.trace code{background:none;border:none;padding:0;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.trace .obs{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:12px}
+.trace li.final code{color:var(--mag)}
+.trace .v{font-weight:700} .trace .v.ok{color:var(--green)} .trace .v.no{color:#A8402F}
+.ledger{counter-reset:l;list-style:none;padding:0}
+.ledger li{counter-increment:l;position:relative;padding:10px 14px 10px 50px;margin:8px 0;border:1px solid #CFE6F3;background:#F5FAFD;border-radius:10px}
+.ledger li:before{content:counter(l);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ledger li i{color:#1B7AA5;font-style:normal;font-weight:600}
+.parts{border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:22px 0;background:var(--soft);font-size:15.5px}
+.parts ol{margin:6px 0 0;padding-left:20px}
+.ex{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 16px;margin:16px 0;background:#FFFBF4;font-size:15.5px}
+.ex code{font-size:12.5px}
+</style>
+<div class="stats">
+<div class="stat"><div class="n">26.2%</div><div class="l">original harness: anything inside &lt;final&gt; is graded</div></div>
+<div class="stat"><div class="n">60.4%</div><div class="l">fixed harness: same frozen model, same prompt</div></div>
+<div class="stat"><div class="n">323</div><div class="l">of 599 final answers could not even run as SQL</div></div>
+<div class="stat"><div class="n">+34.2 pts</div><div class="l">paired difference on the same 599 questions</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>What is a harness? The architecture, box by box</li><li>Question 139 under the original harness</li><li>Counting the damage on all 599 questions</li><li>How many turns should the agent get?</li><li>More examples, side by side</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="arch">Part 1: What is a harness?</h2>
+<p class="lead">A harness is all the code between the model and the world. The model only ever writes text. The harness decides what that text is
+allowed to mean, runs it, shows the model what happened, and at the end decides whether the job was done.</p>
+<p>In an enterprise workflow this is the part you fully own, even when the model is a closed API you will never retrain. So before we learn anything,
+let us open the harness of our agent and look at every box.</p>
+<figure><img class="concept" src="concepts/arch_harness.svg" alt=""><figcaption><b>One question, one loop.</b> Blue boxes are the frozen model and the database, grey boxes are plain harness code, amber is the reward. Nothing in this picture learns. Everything in it shapes what the learning methods in later chapters are rewarded for.</figcaption></figure>
+<p class="qline">What does the model see when a question arrives?</p>
+<p>One user message, built once. It holds the name of the database, the full schema written as <code>CREATE TABLE</code> statements (for the bank
+database that is 8 tables: <code>account</code>, <code>card</code>, <code>client</code>, <code>disp</code>, <code>district</code>, <code>loan</code>,
+<code>order</code>, <code>trans</code>), the question, a one-line hint from the benchmark called the <i>evidence</i>, and the rules of the game: one action per
+turn, at most 6 turns. The system prompt on top is 238 characters long. Chapter 1 is about rewriting it.</p>
+<p class="qline">What can the model do on a turn?</p>
+<p>Exactly one of two things. It can <b>look</b>: write a query inside <code>&lt;sql&gt;…&lt;/sql&gt;</code> and see what it returns. Or it can
+<b>commit</b>: write its answer inside <code>&lt;final&gt;…&lt;/final&gt;</code>, which ends the episode. If it writes neither, the harness replies with a
+one-line reminder of the format and the turn is spent. If it writes both, the final wins.</p>
+<p class="qline">What does it get back after a look?</p>
+<p>The harness runs the query on SQLite in read-only mode, with a 30 second timeout, so the agent can neither change the data nor hang the loop. Then it
+sends back a short preview: the row count, the column names and the first 10 rows, cut at 2,000 characters. The model never sees a full table. It sees
+what an analyst sees in a query console.</p>
+<p class="qline">When does the episode end, and how is it graded?</p>
+<p>When the agent writes a final answer, or after 6 turns. If it never commits, the last query it ran is graded instead. Grading runs the agent's query
+and the correct query from the benchmark, turns each result into a <b>set of rows</b>, and compares the sets. Equal sets give a reward of 1, anything
+else gives 0. Row order and duplicate rows are ignored.</p>
+<div class="think"><span class="k">Think about it</span><p>Notice what the reward does <b>not</b> look at: the reasoning, the query text, the number of turns. Only the rows. A wrong query that happens to return the right rows earns a 1. We will meet exactly that case in chapter 1.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 2: Question 139 under the original harness</h2>
+<p>Our first harness had one small difference from the picture above: its instructions said <i>put your final answer inside &lt;final&gt;</i>, and the grader
+ran whatever was inside as SQL. Let us take an example:</p>
+<div class="ex"><b>Question 139</b> (database <code>financial</code>, a Czech bank): How many high-level credit cards have &quot;OWNER&quot; type of disposition?<br><b>Evidence:</b> High-level credit cards refers to the cards with the gold type.<br><b>Correct query:</b> <code>SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = &#x27;gold&#x27; AND T2.type = &#x27;OWNER&#x27;</code> → <b>88</b></div>
+<p>Two facts are needed. "Gold" is a value of <code>card.type</code>. "OWNER" is a value of <code>disp.type</code>, a different table: a disposition records
+which client may use which account, as owner or as a second user. So the query has to connect cards to dispositions through <code>disp_id</code>. Here is
+what the frozen 4B did, turn by turn, copied from the run file:</p>
+<div class="trace"><div class="th"><b>Frozen Qwen3-4B · original harness</b><span>6 turns · 6,012 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: 88</code><br><span class="obs">→ ERROR: OperationalError: near &quot;88&quot;: syntax error</span></li></ol></div>
+<p>Turn 1 puts both values on the same column: <code>type = 'gold' AND type = 'OWNER'</code>. No card can be both, so it returns 0. Turn 2 drops the
+OWNER part and gets 88. Turn 3 repeats turn 1. Then on turn 4 the agent finds a correct query: it filters cards by gold and keeps only those whose
+<code>disp_id</code> belongs to an OWNER disposition. 88 rows, the right number. Turn 5 checks it again. And on turn 6 it writes
+<code>&lt;final&gt;88&lt;/final&gt;</code>.</p>
+<p>So, the grader runs <code>88</code> as a SQL statement. SQLite answers <code>near "88": syntax error</code>, and the reward is 0.</p>
+<p class="key">The agent found the right query on turn 4, and still scored 0!</p>
+<p class="qline">Whose fault is it?</p>
+<p>The instruction said <i>answer</i>. To a model that has just watched a query return 88, the answer <i>is</i> 88. The harness meant <i>the query that
+produces the answer</i>. The model did what it was told; the contract between model and harness was ambiguous. The fix has two switches, and we can turn
+each on separately:</p>
+<p>① <b>One sentence</b> added to the protocol: <i>"Put the SQL query itself inside &lt;final&gt;, never the value it returned."</i><br>
+② <b>One check</b>: before grading, try to run the final. If it cannot run, do not grade it; send the error back and let the agent try again
+(not on the last turn).</p>
+<p>Now let us run question 139 again with both switches on:</p>
+<div class="trace"><div class="th"><b>Frozen Qwen3-4B · fixed harness</b><span>4 turns · 3,994 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<p>Now the final is a real query. But it is the turn-1 query, with both values on one column, and it returns 0. Because the prompt has one extra sentence,
+even greedy decoding takes a different path after turn 3, and this time the agent never finds the join.</p>
+<div class="think"><span class="k">Think about it</span><p>So the fix does not rescue question 139. It changes <i>how</i> the agent fails: from a <b>format failure</b> (the wrong kind of answer) to a <b>meaning failure</b> (the wrong query). Format failures are the harness's job, and it is cheap to fix them. Meaning failures are what the five learning methods in the next chapters go after. We will follow question 139 through every one of them.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="count">Part 3: Counting the damage on all 599 questions</h2>
+<p>One question is a story. Let us count. Under the original harness the 599 test answers fall into four groups:</p>
+<table><tr><th>original harness, 599 test questions</th><th>count</th></tr><tr><td class="">correct</td><td class="n ">157</td></tr><tr><td class="">final could not run as SQL</td><td class="n lose">323</td></tr><tr><td class="">ran, wrong rows</td><td class="n ">110</td></tr><tr><td class="">ran, no rows</td><td class="n ">9</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">157 / 599</td><td class="n">26.2%</td></tr><tr><td class="">323 / 599</td><td class="n">53.9% of answers never ran</td></tr><tr><td class="">finals with no SELECT or WITH at all (a bare value like 88)</td><td class="n">318</td></tr><tr><td class="">of those 318, right once the harness was fixed</td><td class="n">211</td></tr><tr><td class="">fixed harness: 362 / 599</td><td class="n">60.4%</td></tr><tr><td class="">(362 − 157) / 599 = 205 / 599</td><td class="n">+34.2 points</td></tr></table>
+<p>More than half of all answers died before they were compared with anything. And 211 of the 318 bare values belonged to questions the agent
+could answer correctly once it was told to hand in the query.</p>
+<div class="result"><span class="k">The result</span><p>One sentence and one check took the same frozen model from <span class='key'>26.2%</span> to <span class='key'>60.4%</span>: 205 more questions out of 599, +34.2 points!</p></div>
+<p class="qline">Do we need both switches?</p>
+<p>Let us turn them on one at a time.</p>
+<table><tr><th>harness</th><th>test accuracy</th><th>tokens / question</th><th>turns used</th><th>finals that could not run</th></tr><tr><td class="">neither</td><td class="n lose">26.2% <span style='color:var(--mut);font-size:.85em'>[22.5, 29.7]</span></td><td class="n ">3,056</td><td class="n ">2.48</td><td class="n ">323</td></tr><tr><td class="">protocol sentence only</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.6, 64.3]</span></td><td class="n ">3,089</td><td class="n ">2.44</td><td class="n ">2</td></tr><tr><td class="">validation retry only</td><td class="n ">61.6% <span style='color:var(--mut);font-size:.85em'>[57.8, 65.6]</span></td><td class="n ">3,856</td><td class="n ">3.06</td><td class="n ">11</td></tr><tr><td class="">both</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.3, 64.3]</span></td><td class="n ">3,117</td><td class="n ">2.46</td><td class="n ">0</td></tr></table>
+<figure><img src="figures/harness_ablation.png" alt=""><figcaption><b>Left: the two switches, alone and together. Right: the turn budget.</b> Held-out test, 599 questions, frozen 4B, seed prompt. Error bars are 95% bootstrap intervals.</figcaption></figure>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">sentence only: 362 / 599</td><td class="n">60.4%</td></tr><tr><td class="">check only: 369 / 599</td><td class="n">61.6%</td></tr><tr><td class="">tokens, check only vs sentence only: 3,856 / 3,089</td><td class="n">1.25×</td></tr></table>
+<p>Either switch alone recovers everything; together they do no better. Hence they fix the same failure from two sides. The sentence <b>prevents</b> the
+mistake. The check <b>catches</b> it and lets the agent repair it, which is why it costs 25% more tokens:
+the agent first makes the mistake, reads the error, and spends an extra turn. In production you want both, because the check also catches the
+mistakes no sentence anticipated.</p>
+<p class="analogy">Imagine a student who solves the problem correctly on rough paper, then writes only “88” in the box where the examiner expected the formula.</p>
+<figure class="meme"><img src="memes/meme_88.png" alt="A robot hands in an exam with 88 circled and a SYNTAX ERROR stamp"></figure>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="turns">Part 4: How many turns should the agent get?</h2>
+<p>Turns are how the agent looks at the data before it commits. So, first thing which comes to mind: why not let it answer in one shot? That is the
+cheapest possible agent. Let us measure it, and three larger budgets:</p>
+<table><tr><th>turn budget</th><th>test accuracy</th><th>tokens / question</th><th>turns actually used</th></tr><tr><td class="">1 turn</td><td class="n ">50.9% <span style='color:var(--mut);font-size:.85em'>[46.9, 55.1]</span></td><td class="n ">1,130</td><td class="n ">1.00</td></tr><tr><td class="">3 turns</td><td class="n ">58.9% <span style='color:var(--mut);font-size:.85em'>[54.9, 63.1]</span></td><td class="n ">2,739</td><td class="n ">2.24</td></tr><tr><td class="">6 turns</td><td class="n win">60.4% <span style='color:var(--mut);font-size:.85em'>[56.3, 64.3]</span></td><td class="n ">3,117</td><td class="n ">2.46</td></tr><tr><td class="">10 turns</td><td class="n ">60.9% <span style='color:var(--mut);font-size:.85em'>[56.9, 64.6]</span></td><td class="n ">3,277</td><td class="n ">2.54</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">1 turn: 305 / 599</td><td class="n">50.9%</td></tr><tr><td class="">6 turns: 362 / 599</td><td class="n">60.4%</td></tr><tr><td class="">1 → 6 turns: (362 − 305) / 599</td><td class="n">+9.5 points</td></tr><tr><td class="">tokens, 6 turns vs 1: 3,117 / 1,130</td><td class="n">2.76×</td></tr><tr><td class="">6 → 10 turns: (365 − 362) / 599</td><td class="n">+0.5 points</td></tr></table>
+<p>With one turn the agent must guess column names and values it has never seen: 41 of its answers do not run and
+44 return no rows. With room to look, those mostly disappear.</p>
+<p class="key">Looking before answering is worth 9.5 points, for 2.8× the tokens!</p>
+<p>But the gain flattens fast. Under a 6-turn budget the agent uses 2.46 turns on average, under 10 turns 2.54. It stops by itself
+long before the limit, so a bigger budget changes almost nothing (+3 questions, well inside the noise). We keep 6 turns for every chapter.</p>
+<p class="analogy">A new analyst who opens the table before writing the report makes fewer mistakes than one who writes the report from memory; opening it ten times does not help further.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="replay">Part 5: More examples, side by side</h2>
+<p>Here are real test questions that the original harness lost and the fixed harness won. Step through them: in almost every case the agent ran a good query,
+read the number, and handed in the number.</p>
+<div class="replay" id="replay-harness" data-src="data/replay_harness.json"></div>
+
+<h2 class="part" id="honesty">Part 6: What this does not show</h2>
+<p><b>Nothing here is learned.</b> We include it because it sets the baseline every other chapter improves on, and because in our experience it is where most
+enterprise agent failures actually live.<br>
+<b>Every optimiser would have optimised the broken reward.</b> A prompt optimiser would have written prompts that dodge the bug; a verifier would have learned
+that bare numbers are always wrong. Neither would have told us the harness was broken. Read failure traces before you optimise anything.<br>
+<b>The fixed harness can still be gamed.</b> The reward checks rows, not reasoning. Chapter 1 shows a prompt that gets question 139 "right" with a query that
+ignores half the question.</p>
+<div class="think"><span class="k">Next</span><p>So, now the contract is fixed and the agent is at 60.4%. Question 139 is still wrong, and so are 237 others. The cheapest thing left to change is the instructions themselves. Can a teacher model read the agent's failures and write it a better prompt? That is chapter 1.</p></div>
+
+<script>
+document.querySelectorAll('.replay[data-src]').forEach(async function(el){
+  const data=await (await fetch(el.dataset.src)).json();
+  let i=0;
+  const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function col(t,label,color){
+    let h=`<h4 style="color:${color}">${label}</h4>`;
+    if(t.note) h+=`<div class="obs" style="margin:0 0 8px">${esc(t.note)}</div>`;
+    t.turns.forEach((s,k)=>{
+      const fin=s.action==='final';
+      h+=`<div class="turn ${fin?'final':''}">${k+1}. ${fin?'final':esc(s.action)}: ${esc(s.sql||s.assistant)}</div>`;
+      if(s.observation) h+=`<div class="obs">→ ${esc(s.observation)}</div>`;
+    });
+    h+=`<div class="verdict" style="color:${t.correct?'#2F7D5C':'#A8402F'}">${t.correct?'✓ correct':'✗ wrong'} — ${esc(t.final_preview.split('\n').slice(0,2).join(' · '))}</div>`;
+    return h;
+  }
+  function draw(){
+    const r=data.items[i];
+    el.innerHTML=`<div class="bar"><b>${esc(data.title)}</b>${data.items.map((_,k)=>`<button class="${k===i?'on':''}" data-k="${k}">${k+1}</button>`).join('')}</div>
+      <div class="q"><b>${esc(r.db_id)}</b> · ${esc(r.question)}<br><span style="color:var(--mut);font-size:13px">Evidence: ${esc(r.evidence||'(none)')}</span>${r.gold?`<br><span style="color:var(--mut);font-size:13px">Gold answer: ${esc(r.gold)}</span>`:''}</div>
+      <div class="cols"><div class="col">${col(r.a,data.a_label,'#5C626F')}</div><div class="col">${col(r.b,data.b_label,'#D400BC')}</div></div>`;
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw();});
+  }
+  draw();
+});
+</script>
+
+</div>
+<footer><div class="wrap">Vizuara AI Labs · 2026 · Every number and chart on this site is produced by <code>analyze.py</code> from the Modal run files. Architecture diagrams carry no measurements; memes and traces carry real numbers from the runs.
+Built on: BIRD (Li et al., NeurIPS 2023) · GEPA (Agrawal et al., 2025) · LinUCB (Li et al., WWW 2010) · STaR (Zelikman et al., 2022) · LoRA (Hu et al., 2021) · Qwen3 (Qwen team, 2025) · Claude (Anthropic) · vLLM · Modal.</div></footer>
+</body></html>

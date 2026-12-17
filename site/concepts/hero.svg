@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs>
+<rect width="960" height="470" fill="#fff"/>
+<!-- question in -->
+<text x="40" y="200" class="s b">A business question</text>
+<text x="40" y="218" class="xs">"Which school has the highest</text>
+<text x="40" y="233" class="xs">free-meal rate among…?"</text>
+<line x1="210" y1="212" x2="268" y2="212" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<!-- router -->
+<g><circle cx="300" cy="212" r="30" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<path d="M283 212 h15 l13 -11 M298 212 l13 11" stroke="#D400BC" stroke-width="2" fill="none"/>
+<text x="300" y="268" text-anchor="middle" class="s b m">2 · Router</text>
+<text x="300" y="285" text-anchor="middle" class="xs">learns which model to call</text></g>
+<!-- harness boundary -->
+<rect x="384" y="130" width="222" height="166" rx="16" fill="none" stroke="#9AA1AC" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="395" y="146" class="xs">harness: tools · turn budget · answer check</text>
+<!-- frozen 4B agent -->
+<line x1="330" y1="212" x2="398" y2="212" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="400" y="160" width="190" height="104" rx="12" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="495" y="196" text-anchor="middle" class="s b">Frozen 4B agent</text>
+<text x="495" y="214" text-anchor="middle" class="xs">weights never change</text>
+<g transform="translate(484,226)"><rect x="0" y="8" width="22" height="16" rx="3" fill="none" stroke="#2196C9" stroke-width="1.6"/><path d="M5 8 v-5 a6 6 0 0 1 12 0 v5" fill="none" stroke="#2196C9" stroke-width="1.6"/></g>
+<!-- 235B -->
+<path d="M300 182 C 300 90, 420 70, 495 70" fill="none" stroke="#1F1E1A" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="482" y="46" width="180" height="46" rx="10" fill="#fff" stroke="#1F1E1A" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="572" y="66" text-anchor="middle" class="s b">Frozen 235B agent</text>
+<text x="572" y="82" text-anchor="middle" class="xs">about seven times the compute</text>
+<!-- prompt -->
+<rect x="440" y="330" width="110" height="62" rx="6" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<line x1="456" y1="348" x2="534" y2="348" stroke="#D400BC" stroke-width="1.5"/><line x1="456" y1="360" x2="534" y2="360" stroke="#D400BC" stroke-width="1.5"/><line x1="456" y1="372" x2="510" y2="372" stroke="#D400BC" stroke-width="1.5"/>
+<line x1="495" y1="328" x2="495" y2="268" stroke="#D400BC" stroke-width="1.8" marker-end="url(#am)"/>
+<text x="565" y="352" class="s b m">1 · Prompt</text>
+<text x="565" y="369" class="xs">evolves from its own failures</text>
+<!-- memory -->
+<rect x="330" y="330" width="90" height="62" rx="6" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<g fill="#fff" stroke="#D400BC" stroke-width="1.2"><rect x="340" y="340" width="70" height="12" rx="2"/><rect x="340" y="356" width="70" height="12" rx="2"/><rect x="340" y="372" width="70" height="12" rx="2"/></g>
+<line x1="380" y1="328" x2="428" y2="268" stroke="#D400BC" stroke-width="1.8" marker-end="url(#am)"/>
+<text x="365" y="409" text-anchor="middle" class="s b m">4 · Memory</text>
+<text x="365" y="425" text-anchor="middle" class="xs">past successes</text>
+<line x1="413" y1="440" x2="413" y2="396" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<!-- databases -->
+<g transform="translate(600,300)"><ellipse cx="0" cy="0" rx="0" ry="0"/></g>
+<!-- N answers -->
+<line x1="590" y1="212" x2="652" y2="212" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<g fill="#fff" stroke="#2196C9" stroke-width="1.5"><rect x="656" y="168" width="70" height="20" rx="4"/><rect x="656" y="194" width="70" height="20" rx="4"/><rect x="656" y="220" width="70" height="20" rx="4"/><rect x="656" y="246" width="70" height="20" rx="4"/></g>
+<text x="691" y="182" text-anchor="middle" class="mono">SELECT…</text><text x="691" y="208" text-anchor="middle" class="mono">SELECT…</text><text x="691" y="234" text-anchor="middle" class="mono">SELECT…</text><text x="691" y="260" text-anchor="middle" class="mono">SELECT…</text>
+<text x="691" y="160" text-anchor="middle" class="xs">N answers</text>
+<!-- verifier -->
+<line x1="730" y1="216" x2="782" y2="216" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="812" cy="216" r="28" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<path d="M799 217 l9 9 l16 -19" fill="none" stroke="#D400BC" stroke-width="2.4"/>
+<text x="812" y="268" text-anchor="middle" class="s b m">3 · Verifier</text>
+<text x="812" y="285" text-anchor="middle" class="xs">learns to pick the right one</text>
+<line x1="840" y1="216" x2="900" y2="216" stroke="#2F7D5C" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="905" y="212" class="s b" style="fill:#2F7D5C">answer</text>
+<!-- reward feeds all three learners -->
+<path d="M925 230 V 440 H 300" fill="none" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round"/>
+<line x1="300" y1="440" x2="300" y2="294" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<line x1="495" y1="440" x2="495" y2="396" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<line x1="812" y1="440" x2="812" y2="294" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<text x="560" y="460" text-anchor="middle" class="s b am">reward: did the final query return the right rows? Every learned part learns from it.</text>
+</svg>

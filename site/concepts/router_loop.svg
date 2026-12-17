@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F1E1A"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D400BC"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E39A3E"/></marker><style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#1F1E1A}.s{font-size:13px}.xs{font-size:11.5px;fill:#5C626F}.b{font-weight:600}.m{fill:#D400BC}.am{fill:#B07220}.mono{font-family:"JetBrains Mono",Menlo,monospace;font-size:11.5px}</style></defs><rect width="900" height="330" fill="#fff"/>
+<text x="30" y="40" class="s b">A two-armed bandit with context: it only ever learns about the arm it pulled.</text>
+<rect x="30" y="110" width="150" height="70" rx="8" fill="#fff" stroke="#1F1E1A" stroke-width="1.4"/>
+<text x="105" y="138" text-anchor="middle" class="s b">Context</text><text x="105" y="156" text-anchor="middle" class="xs">question words, database,</text><text x="105" y="170" text-anchor="middle" class="xs">what the 4B just did</text>
+<line x1="182" y1="145" x2="246" y2="145" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<circle cx="290" cy="145" r="40" fill="#fff" stroke="#D400BC" stroke-width="2"/>
+<text x="290" y="142" text-anchor="middle" class="s b m">LinUCB</text><text x="290" y="158" text-anchor="middle" class="xs">estimate +</text><text x="290" y="171" text-anchor="middle" class="xs">curiosity</text>
+<path d="M330 130 C 380 90, 420 80, 470 80" fill="none" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M330 160 C 380 200, 420 210, 470 210" fill="none" stroke="#1F1E1A" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="474" y="55" width="180" height="50" rx="8" fill="#EAF5FB" stroke="#2196C9" stroke-width="1.8"/>
+<text x="564" y="77" text-anchor="middle" class="s b">accept the 4B answer</text><text x="564" y="94" text-anchor="middle" class="xs">cheap</text>
+<rect x="474" y="185" width="180" height="50" rx="8" fill="#fff" stroke="#1F1E1A" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="564" y="207" text-anchor="middle" class="s b">escalate to the 235B</text><text x="564" y="224" text-anchor="middle" class="xs">about seven times the compute</text>
+<line x1="656" y1="80" x2="716" y2="135" stroke="#1F1E1A" stroke-width="1.4"/><line x1="656" y1="210" x2="716" y2="155" stroke="#1F1E1A" stroke-width="1.4"/>
+<rect x="718" y="115" width="160" height="60" rx="8" fill="#FDF3E6" stroke="#E39A3E" stroke-width="1.8"/>
+<text x="798" y="140" text-anchor="middle" class="s b am">reward</text><text x="798" y="158" text-anchor="middle" class="mono" style="fill:#1F1E1A">correct − λ·cost</text>
+<path d="M798 177 V 280 H 290 V 189" fill="none" stroke="#E39A3E" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#aa)"/>
+<text x="545" y="300" text-anchor="middle" class="xs">update only the arm that was pulled; the other arm's outcome is never seen</text>
+<text x="30" y="318" class="xs">λ is the price of compute. Small λ: buy accuracy. Large λ: save money. Sweeping λ draws the whole cost/accuracy curve.</text>
+</svg>

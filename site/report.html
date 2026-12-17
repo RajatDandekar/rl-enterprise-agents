@@ -1,0 +1,952 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Train the harness, not the model — report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>  :root{
+    --bg:#ffffff; --ink:#161a20; --mut:#5c626f; --line:#e8eaef; --soft:#f6f7f9;
+    --blue:#2196C9; --mag:#D400BC; --amber:#c9871a; --green:#2f7d5c; --grey:#9AA1AC;
+    --acc:#2196C9;
+    --shadow:0 14px 40px -22px rgba(30,41,59,.30);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;font-size:17px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1,h2,h3{line-height:1.22;font-weight:700;letter-spacing:-.02em}
+  h2{font-size:27px;margin:56px 0 6px}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--acc);margin:56px 0 2px}
+  .eyebrow + h2{margin-top:2px}
+  h3{font-size:19px;margin:26px 0 8px}
+  p{margin:12px 0}
+  .lead{font-size:18.5px;color:var(--mut);max-width:70ch}
+  code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.86em;
+    font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+  header{padding:52px 0 10px;text-align:center;border-bottom:1px solid var(--line)}
+  .title{font-size:44px;letter-spacing:-.03em;margin:0 0 8px}
+  .title .em{color:var(--mag)}
+  .tag{color:var(--mut);font-size:18.5px;margin:0 auto 18px;max-width:720px}
+  .authors{font-size:17px;margin:6px 0 2px}
+  .aff{color:var(--mut);font-size:15px;margin:0 0 20px}
+  .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;transition:.15s;box-shadow:var(--shadow)}
+  .btn:hover{border-color:var(--acc);text-decoration:none;transform:translateY(-1px)}
+  .btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .hero{margin:30px 0 8px;text-align:center}
+  .hero img{width:100%;max-width:880px;border-radius:14px;border:1px solid var(--line);
+    box-shadow:0 18px 48px -20px rgba(30,41,59,.35)}
+  .cap{color:var(--mut);font-size:13.5px;margin:10px auto 0;max-width:720px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+  .stat .n{font-size:27px;font-weight:800;color:var(--mag);letter-spacing:-.02em}
+  .stat .l{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.35}
+  figure{margin:22px 0}
+  figure img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+  figure.wide{width:min(1180px,calc(100vw - 40px));margin-left:50%;transform:translateX(-50%)}
+  figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:70ch;margin-left:auto;margin-right:auto}
+  .two{display:grid;grid-template-columns:0.9fr 1.1fr;gap:36px;align-items:center;margin:14px 0}
+  .two.rev .txt{order:2} .two.rev figure{order:1}
+  .two .txt h2{margin-top:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .callout{border-left:3px solid var(--c,var(--acc));background:var(--soft);border:1px solid var(--line);
+    border-left-width:3px;border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0}
+  .callout .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--acc))}
+  .callout p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .win{color:var(--green);font-weight:700}
+  .lose{color:#A8402F;font-weight:700}
+  pre{background:#12161d;color:#e6e9ef;border-radius:12px;padding:16px 18px;overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.6}
+  pre .c{color:#7f8a9e}
+  .bib{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-family:'JetBrains Mono',monospace;font-size:13px;white-space:pre;overflow-x:auto;color:var(--mut)}
+  .toc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:24px 0;font-size:15px}
+  .toc b{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .toc ol{margin:8px 0 2px;padding-left:20px}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 60px;color:var(--mut);font-size:14.5px}
+  video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
+  @media(max-width:820px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
+    .two.rev .txt,.two.rev figure{order:unset}.grid2{grid-template-columns:1fr}.title{font-size:33px}}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+  .card{border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;background:#fff;box-shadow:var(--shadow);color:var(--ink);display:block}
+  .card:hover{border-color:var(--mag);text-decoration:none;transform:translateY(-1px)}
+  .card .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mag)}
+  .card h3{margin:6px 0 6px;font-size:18px}
+  .card p{font-size:14.5px;color:var(--mut);margin:6px 0}
+  .card .n{font-size:24px;font-weight:800;color:var(--mag);margin-top:8px}
+  .nav{display:flex;gap:18px;justify-content:center;font-size:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .nav a{color:var(--mut)} .nav a.on{color:var(--mag);font-weight:600}
+  .prompt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.55;max-height:520px;overflow:auto}
+  .prompt.seed{border-left:3px solid var(--grey)} .prompt.best{border-left:3px solid var(--mag)}
+  .concept{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr}}
+
+.replay{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:18px 0}
+.replay .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);font-size:13.5px;flex-wrap:wrap}
+.replay .bar b{margin-right:auto}
+.replay button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;cursor:pointer}
+.replay button.on{border-color:var(--mag);color:var(--mag);font-weight:600}
+.replay .q{padding:12px 16px;font-size:14.5px;border-bottom:1px solid var(--line)}
+.replay .cols{display:grid;grid-template-columns:1fr 1fr}
+.replay .col{padding:10px 14px;min-height:260px}
+.replay .col + .col{border-left:1px solid var(--line)}
+.replay .col h4{margin:2px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.replay .turn{font-family:'JetBrains Mono',monospace;font-size:12px;white-space:pre-wrap;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#f6f7f9;border-left:3px solid var(--blue)}
+.replay .turn.final{border-left-color:var(--mag)}
+.replay .obs{font-family:'JetBrains Mono',monospace;font-size:11.5px;white-space:pre-wrap;color:var(--mut);margin:-4px 0 10px 12px}
+.replay .verdict{font-weight:700;font-size:14px;margin-top:6px}
+@media(max-width:820px){.replay .cols{grid-template-columns:1fr}.replay .col + .col{border-left:0;border-top:1px solid var(--line)}}
+
+.cards{grid-template-columns:repeat(3,1fr)} .card .n{font-size:20px;line-height:1.3}
+.runsheet td:first-child{white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mut)}
+.qa dt{font-weight:600;margin-top:14px} .qa dd{margin:4px 0 0 0;color:var(--mut);font-size:15.5px}
+.findings{counter-reset:f;list-style:none;padding:0;margin:18px 0}
+.findings li{counter-increment:f;position:relative;padding:14px 16px 14px 58px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}
+.findings li:before{content:counter(f);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.findings li b{display:block;font-size:17px;margin-bottom:3px} .findings li span{color:var(--mut);font-size:15.5px}
+
+h2.part{font-size:28px;margin:72px 0 10px;text-decoration:underline wavy rgba(212,0,188,.55);text-decoration-thickness:1.5px;text-underline-offset:8px}
+h3.phase{font-size:19px;margin:30px 0 6px}
+.qline{font-weight:650;margin:26px 0 4px;font-size:17.5px}
+.key{color:var(--mag);font-weight:650;text-decoration:underline wavy rgba(212,0,188,.45);text-decoration-thickness:1px;text-underline-offset:5px}
+p.key{font-size:18.5px;margin:18px 0}
+.think,.result{border-radius:10px;padding:13px 18px;margin:18px 0}
+.think{border-left:4px solid var(--blue);background:#EEF7FC;color:#14587A}
+.result{border-left:4px solid var(--mag);background:#FDF0FB}
+.think .k,.result .k{display:block;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.think .k{color:var(--blue)} .result .k{color:var(--mag)}
+.result p,.think p{margin:6px 0}
+.analogy{color:#1B7AA5;font-size:17.5px;margin:22px 0 10px}
+.analogy:before{content:"Analogy. ";font-weight:700}
+.stars{text-align:center;letter-spacing:.7em;color:var(--grey);margin:46px 0 10px;font-size:20px}
+figure.meme{margin:12px auto 0;text-align:center} figure.meme img{max-width:640px;width:100%;border-radius:12px;border:none;box-shadow:var(--shadow)}
+table.calc td:first-child{font-family:'JetBrains Mono',monospace;font-size:13.5px}
+table.calc td.n{white-space:nowrap}
+.lbl{color:var(--green);font-weight:600}
+.trace{border:1px solid var(--line);border-radius:12px;padding:12px 16px 8px;margin:14px 0;background:#fff}
+.trace .th{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+.trace .th b{font-size:15px}
+.trace ol{margin:0;padding-left:0;list-style:none;counter-reset:t}
+.trace li{counter-increment:t;position:relative;padding:5px 0 5px 64px;border-top:1px dashed var(--line);font-size:13px}
+.trace li:before{content:"turn " counter(t);position:absolute;left:0;top:6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--green)}
+.trace code{background:none;border:none;padding:0;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.trace .obs{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:12px}
+.trace li.final code{color:var(--mag)}
+.trace .v{font-weight:700} .trace .v.ok{color:var(--green)} .trace .v.no{color:#A8402F}
+.ledger{counter-reset:l;list-style:none;padding:0}
+.ledger li{counter-increment:l;position:relative;padding:10px 14px 10px 50px;margin:8px 0;border:1px solid #CFE6F3;background:#F5FAFD;border-radius:10px}
+.ledger li:before{content:counter(l);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ledger li i{color:#1B7AA5;font-style:normal;font-weight:600}
+.parts{border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:22px 0;background:var(--soft);font-size:15.5px}
+.parts ol{margin:6px 0 0;padding-left:20px}
+.ex{border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:12px 16px;margin:16px 0;background:#FFFBF4;font-size:15.5px}
+.ex code{font-size:12.5px}
+
+@page{size:A4;margin:16mm 14mm 18mm}
+body{font-size:11.5pt} .wrap{max-width:none;padding:0}
+.chapter{page-break-before:always} figure,table,.callout,.replay,.stats,.findings li,pre,.think,.result,.trace,.ex,.ledger li{page-break-inside:avoid} figure.meme img{max-height:80mm;width:auto}
+.cover{height:250mm;display:flex;flex-direction:column;justify-content:center}
+.cover h1{font-size:44pt;line-height:1.05;margin:0 0 12px} .cover .em{color:var(--mag)}
+.cover p{font-size:14pt;color:var(--mut);max-width:150mm}
+.replay .col{min-height:0} pre{font-size:8pt;white-space:pre-wrap} .stat .n{font-size:20pt} .stat{padding:10px}
+h2,h3,.eyebrow{break-after:avoid;page-break-after:avoid} p{orphans:3;widows:3}
+.prompt{max-height:none;font-size:8pt} .replay .turn,.replay .obs{font-size:8pt} figure img{max-height:105mm;object-fit:contain}
+a{color:inherit}
+</style></head><body><div class="wrap">
+<section class="cover"><p class="eyebrow">Vizuara AI Labs · Technical report · December 2026</p>
+<h1>Train the <span class="em">harness</span>,<br>not the model</h1>
+<p>Reinforcement learning for enterprise agent workflows: six ways to improve an agent you cannot retrain, measured on one frozen SQL agent,
+with fine-tuning as the reference point.</p><p style="font-size:12pt;color:var(--ink)">Rajat Dandekar</p>
+<div class="toc" style="margin-top:20mm"><b>Contents</b><ol><li><a href="#overview-ch">Overview and findings</a></li><li><a href="#harness">0 · Harness: Why did the same agent score 26%, then 60%?</a></li><li><a href="#gepa">1 · Prompt: Can a teacher model write a better prompt for our agent?</a></li><li><a href="#memory">2 · Memory: Can an agent learn from experience without training?</a></li><li><a href="#router">3 · Router: When should a cheap agent ask an expensive one?</a></li><li><a href="#verifier">4 · Verifier: How do we know which of eight answers to trust?</a></li><li><a href="#weights">5 · Weights: What if we could train the weights after all?</a></li></ol></div></section>
+<section class="chapter" id="overview-ch"><h1 class="title" style="text-align:left">Overview</h1>
+<div class="hero"><img src="concepts/hero.svg" alt="A frozen 4B agent inside its harness, with a prompt, a memory, a router and a verifier that learn around it"></div>
+<p class="cap"><b>One frozen agent; everything around it can learn.</b> The 4B model's weights never change. What changes is the harness it runs in, the
+instructions it is given, the examples it remembers, the decision of who answers, and the judge of which answer to trust. Magenta always marks the part
+that learns, blue the frozen model and its data, amber the reward.</p>
+<div class="stats">
+<div class="stat"><div class="n">26% → 60%</div><div class="l">the same frozen model, before and after fixing the harness</div></div>
+<div class="stat"><div class="n">66.3%</div><div class="l">frozen 4B + learned router, at 0.51× the compute of the 235B</div></div>
+<div class="stat"><div class="n">67.8%</div><div class="l">always calling the 235B</div></div>
+<div class="stat"><div class="n">39/45</div><div class="l">evolved prompts that scored below the hand-written one</div></div>
+</div>
+<p class="eyebrow">Start here</p>
+<h2>Reinforcement learning when you are not allowed to touch the model</h2>
+<p class="lead">Most enterprise agents run on a model nobody in the company can retrain: a closed API, or an open model too costly to fine-tune and redeploy.
+Reinforcement learning still applies, because it needs only three things: something that acts, a reward that says how well it did, and some part of the
+system that may change to earn more reward. That part does not have to be the weights.</p>
+<p>Think of a capable new hire you cannot send back to school. You can fix their tools and checklists (the harness), write better instructions (the prompt),
+give them a folder of past cases (memory), decide which jobs go to them and which to the expensive senior colleague (a router), and check their work
+(a verifier). We built each of these around one frozen agent, measured each on the same 599 held-out questions, and added the one comparison everybody
+asks for: fine-tuning the weights. Each learns from the same reward: <b>did the agent's final SQL query return the same rows as the correct query?</b></p>
+<p class="eyebrow">What we found</p>
+<h2>Six findings</h2>
+<ol class="findings">
+<li><b>The harness mattered more than every learning method combined.</b><span>One sentence and one validation check took the same frozen model from 26.2% to 60.4%.
+Every optimiser optimises the reward you give it, broken or not. <a href="#harness">Chapter 0 →</a></span></li>
+<li><b>Prompt evolution works only with a strong teacher.</b><span>Three GEPA runs, 15,000 rollouts. 39 of 45 kept prompts scored below the 238-character seed. The best prompt from an open 235B teacher moved test by -2.3 pts; from Claude, by +2.7 pts. <a href="#gepa">Chapter 1 →</a></span></li>
+<li><b>Memory helps a little, if what you remember is good.</b><span>Showing three similar solved questions moved test accuracy by
++0.8 pts (own past successes), -0.5 pts (verifier-approved answers), +2.3 pts (expert-written examples). Without labels, letting the verifier decide what to remember did not help. <a href="#memory">Chapter 2 →</a></span></li>
+<li><b>Routing is where the money is.</b><span>Escalating to a 235B only when a verifier doubts the 4B gives 66.3% at 0.51× the compute of always calling the
+235B (67.8%). A perfect router would reach 73.1% at 0.28×. <a href="#router">Chapter 3 →</a></span></li>
+<li><b>A learned verifier is the most reusable part.</b><span>It beats majority vote by +2.5 pts at picking among samples, triggers the router's escalations,
+and is reusable across the system. <a href="#verifier">Chapter 4 →</a></span></li>
+<li><b>Training the weights was not a silver bullet.</b><span>One round of rejection-sampling fine-tuning moved the 4B by +1.3 pts, less than the best training-free change to the same model, and it needs weight access and a redeploy. <a href="#weights">Chapter 5 →</a></span></li>
+</ol>
+<div class="toc"><b>On this page</b><ol><li><a href="#setup">The agent, the benchmark, the reward</a></li><li><a href="#running">The running example: question 139</a></li><li><a href="#ledger">Assumptions we correct later</a></li><li><a href="#overview">Every method on one chart</a></li>
+<li><a href="#playbook">A playbook for your own workflow</a></li><li><a href="#practice">Is this current practice?</a></li><li><a href="#honesty">Limits</a></li>
+<li><a href="#repro">Reproduce it</a></li></ol></div>
+<p class="eyebrow" id="setup">The testbed</p>
+<h2>A SQL analyst agent on 1,532 real questions</h2>
+<p>The agent answers business questions over SQLite databases from <b>BIRD</b> (Li et al., 2023): 11 real databases (schools, Formula 1, a bank, a hospital lab,
+StackExchange and others), each question with a short expert hint and a correct query. The agent sees the schema and question, may run up to five
+exploratory queries, then submits one final query. The harness runs it read-only and compares rows with the correct query's rows, order ignored.
+That comparison is the reward.</p>
+<p>The questions are split once: <b>599 test questions</b> no method ever learns from, and <b>933 pool questions</b> every method may learn from.
+Every number below is test accuracy, with a 95% bootstrap interval in brackets. All models are open (Qwen3) and run on Modal with vLLM; Claude appears
+only as one of the prompt-writing teachers in chapter 1.</p>
+<table><tr><th>Frozen agent, one greedy answer</th><th>Test accuracy</th><th>Tokens / question</th><th>Compute (1 = one 235B call)</th></tr><tr><td class="">Qwen3-4B-Instruct (the agent we improve)</td><td class="n win">60.4% <span style='color:var(--mut);font-size:.85em'>[56.8, 64.1]</span></td><td class="n ">3,117</td><td class="n ">0.15</td></tr><tr><td class="">Qwen3-32B, thinking off</td><td class="n lose">57.4% <span style='color:var(--mut);font-size:.85em'>[53.6, 61.3]</span></td><td class="n ">6,292</td><td class="n ">2.54</td></tr><tr><td class="">Qwen3-235B-A22B-Instruct (FP8)</td><td class="n ">67.8% <span style='color:var(--mut);font-size:.85em'>[64.1, 71.6]</span></td><td class="n ">3,879</td><td class="n ">1.05</td></tr></table>
+<p>Compute is active parameters × tokens, so the 235B mixture-of-experts model (22B active) costs about 6.8× the 4B per question. The dense
+32B with thinking off scored <i>below</i> the 4B at 17× the compute: bigger is not automatically better for an agent, which is why a
+router has something to learn.</p>
+<p class="eyebrow" id="running">One question, all the way through</p>
+<h2>Our running example: question 139</h2>
+<p>Numbers on 599 questions are easy to read and hard to feel. So every chapter also follows one question, from start to finish, with the real trajectories
+copied from the run files. We picked it because it fails in an ordinary way: the agent needs a fact from a second table and does not look for it.</p>
+<div class="ex"><b>Question 139</b> (database <code>financial</code>, a Czech bank): How many high-level credit cards have &quot;OWNER&quot; type of disposition?<br><b>Evidence:</b> High-level credit cards refers to the cards with the gold type.<br><b>Correct query:</b> <code>SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = &#x27;gold&#x27; AND T2.type = &#x27;OWNER&#x27;</code> → <b>88</b></div>
+<p>Here is what happened to it under every method on this site. Each chapter shows the full trajectory and explains why.</p>
+<table><tr><th>method</th><th>answer to question 139</th><th>reward</th><th>turns</th><th>tokens</th><th>chapter</th></tr><tr><td class="">original harness</td><td class="">88 → syntax error <span style='color:var(--mut);font-size:.85em'>(a value, not a query)</span></td><td class="n lose">✗</td><td class="n ">6</td><td class="n ">6,012</td><td class="n ">0</td></tr><tr><td class="">fixed harness</td><td class="">0</td><td class="n lose">✗</td><td class="n ">4</td><td class="n ">3,994</td><td class="n ">0</td></tr><tr><td class="">prompt from the Qwen3-235B teacher</td><td class="">0</td><td class="n lose">✗</td><td class="n ">6</td><td class="n ">10,218</td><td class="n ">1</td></tr><tr><td class="">prompt from the Claude teacher</td><td class="">88 <span style='color:var(--mut);font-size:.85em'>(right rows, ignores OWNER)</span></td><td class="n win">✓</td><td class="n ">2</td><td class="n ">6,124</td><td class="n ">1</td></tr><tr><td class="">memory: own past successes</td><td class="">88</td><td class="n win">✓</td><td class="n ">2</td><td class="n ">2,426</td><td class="n ">2</td></tr><tr><td class="">memory: verifier-approved</td><td class="">88</td><td class="n win">✓</td><td class="n ">2</td><td class="n ">2,449</td><td class="n ">2</td></tr><tr><td class="">memory: expert-written</td><td class="">88</td><td class="n win">✓</td><td class="n ">2</td><td class="n ">2,594</td><td class="n ">2</td></tr><tr><td class="">router: escalated to the 235B</td><td class="">88 <span style='color:var(--mut);font-size:.85em'>(after the 4B's attempt)</span></td><td class="n win">✓</td><td class="n ">4</td><td class="n ">4,783</td><td class="n ">3</td></tr><tr><td class="">verifier-weighted vote over 8 samples</td><td class="">88</td><td class="n win">✓</td><td class="n ">—</td><td class="n ">8 samples</td><td class="n ">4</td></tr><tr><td class="">LoRA adapter</td><td class="">88</td><td class="n win">✓</td><td class="n ">5</td><td class="n ">6,993</td><td class="n ">5</td></tr></table>
+<p class="eyebrow" id="ledger">Assumptions</p>
+<h2>Some assumptions we make to get started, which we correct going forward</h2>
+<ol class="ledger">
+<li><i>The reward checks the answer.</i> In reality it checks the rows. A query that ignores half the question can earn full marks when the data happens to agree:
+Claude's prompt on question 139 does exactly that (<a href="#gepa#example">chapter 1</a>).</li>
+<li><i>Whatever the agent puts in &lt;final&gt; is a query.</i> In reality the 4B handed in a bare value instead of a query on 318 of the 599 test questions under our
+first harness (<a href="#harness#count">chapter 0</a>).</li>
+<li><i>Greedy decoding is deterministic, so one run per setting is enough.</i> In reality vLLM's batching changes results slightly: the same prompt on the same 300
+validation questions scored 55.3% and 56.0% in two runs (<a href="#gepa#honesty">chapter 1</a>).</li>
+<li><i>One answer per question.</i> In reality, sampling the 4B eight times finds a right answer on 68.3% of questions. The problem becomes choosing
+(<a href="#verifier">chapter 4</a>).</li>
+<li><i>Compute is parameters × tokens.</i> In reality prices, batching and latency differ, and a cascade makes escalated questions wait for two models
+(<a href="#router#honesty">chapter 3</a>).</li>
+<li><i>The model is frozen.</i> We drop this one last, in <a href="#weights">chapter 5</a>, to see what training the weights adds.</li>
+</ol>
+<p class="eyebrow" id="overview">The whole picture</p>
+<h2>Every method on one cost-and-accuracy chart</h2>
+<figure><img src="figures/overview.png" alt=""><figcaption><b>Up is better, left is cheaper.</b> Every point is measured on the same 599 held-out questions. Compute is on a log scale.</figcaption></figure>
+<p class="eyebrow" id="playbook">Your workflow</p>
+<h2>A playbook for enterprise agent workflows</h2>
+<table><tr><th>Step</th><th>What to do</th><th>What it needs</th><th>What we saw</th></tr><tr><td class="">0</td><td class="">Fix the harness: validate outputs, return errors to the agent, give it room to look before it answers</td><td class="">your failure traces</td><td class="">26.2% → 60.4%</td></tr><tr><td class="">1</td><td class="">Define a checkable reward and freeze a held-out set</td><td class="">a few hundred past cases with known outcomes</td><td class="">every number on this site</td></tr><tr><td class="">2</td><td class="">Route between a cheap and an expensive model on a confidence signal</td><td class="">two models; labels on a calibration set</td><td class="">66.3% at 0.51× compute</td></tr><tr><td class="">3</td><td class="">Train a small verifier on logged outcomes</td><td class="">a few thousand labelled trajectories</td><td class="">+2.5 pts over voting; the routing signal</td></tr><tr><td class="">4</td><td class="">Add a memory of solved cases</td><td class="">a store of past cases, ideally verified</td><td class="">+0.8 pts, -0.5 pts, +2.3 pts</td></tr><tr><td class="">5</td><td class="">Evolve the prompt with a strong teacher model, and confirm on a held-out set</td><td class="">labelled examples, a frontier model as teacher</td><td class="">+2.7 pts</td></tr><tr><td class="">6</td><td class="">Fine-tune only if you own the weights and the gains justify a training stack</td><td class="">weight access, GPUs, a redeploy</td><td class="">+1.3 pts</td></tr></table>
+<p class="eyebrow" id="practice">Is this current practice?</p>
+<h2>Yes. All of these patterns run in production today</h2>
+<p><b>Prompt optimisation:</b> DSPy optimisers and GEPA (Agrawal et al., 2025) evolve prompts from a metric; Databricks builds it into Agent Bricks.
+<b>Memory:</b> Memento and ACE (2025) improve agents by curating what they remember rather than their weights. <b>Routing:</b> RouteLLM (LMSYS, 2024)
+and commercial routers send each request to the cheapest model likely to succeed; cascades with a confidence trigger are the common in-house form.
+<b>Verifiers:</b> best-of-N with a learned verifier, and verifiers as escalation and review triggers, are standard. <b>Reinforcement fine-tuning</b> is
+offered as a managed service by model providers for teams that can train. All but the last work on models you cannot retrain.</p>
+<p class="eyebrow" id="honesty">Limits</p>
+<h2>What to distrust</h2>
+<p><b>One benchmark, one agent.</b> The effect sizes will not transfer as numbers; the methods and lessons should.
+<b>Small effects need intervals.</b> One test question is 0.17 points; several differences here have intervals that include zero.
+<b>Compute is not dollars.</b> Real prices, batching and latency can reorder the chart.
+<b>Every method had one configuration.</b> We used sensible defaults, not a tuning sweep per method; each chapter's honesty section says what we would change.</p>
+<p class="eyebrow" id="repro">Reproduce it</p>
+<h2>Every number comes from these commands</h2>
+<p>Everything is in the GitHub repository <a href="https://github.com/RajatDandekar/rl-enterprise-agents">RajatDandekar/rl-enterprise-agents</a>: the agent, the harness, every
+experiment as a Modal job, all our run files, and the scripts that turn them into this site. Its README walks through the full replication step by step.</p>
+<pre><span class="c"># reproduce every number and chart from our run files (CPU, about a minute)</span>
+git clone https://github.com/RajatDandekar/rl-enterprise-agents && cd rl-enterprise-agents
+uv venv && uv pip install -r requirements.txt
+.venv/bin/pytest -q tests/ && .venv/bin/python analyze.py && .venv/bin/python build_site.py
+
+<span class="c"># rerun the experiments themselves on Modal: see README.md, steps 1–7</span>
+.venv/bin/modal setup
+.venv/bin/modal run modal_app.py::prepare
+.venv/bin/modal run modal_app.py::smoke</pre>
+<p>The full write-up is also available as a <a href="https://rl-enterprise-agents.vercel.app/report.pdf">PDF report</a>.</p>
+<div class="bib">@misc{{vizuara2026harness,
+  title  = {{Train the harness, not the model: reinforcement learning for enterprise agent workflows}},
+  author = {{Dandekar, Rajat}},
+  year   = {{2026}},
+  note   = {{Vizuara AI Labs. Frozen Qwen3-4B SQL agent on BIRD dev; runs on Modal}}
+}}</div>
+</section>
+<section class="chapter" id="harness"><p class="eyebrow">Chapter</p><h1 class="title" style="text-align:left">0 · Harness: Why did the same agent score 26%, then 60%?</h1><p class="tag" style="text-align:left;margin-left:0">Chapter 0. Before any learning, the code around the model decides what the reward measures. One sentence and one check took the same frozen agent from 26.2% to 60.4%.</p>
+<div class="stats">
+<div class="stat"><div class="n">26.2%</div><div class="l">original harness: anything inside &lt;final&gt; is graded</div></div>
+<div class="stat"><div class="n">60.4%</div><div class="l">fixed harness: same frozen model, same prompt</div></div>
+<div class="stat"><div class="n">323</div><div class="l">of 599 final answers could not even run as SQL</div></div>
+<div class="stat"><div class="n">+34.2 pts</div><div class="l">paired difference on the same 599 questions</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>What is a harness? The architecture, box by box</li><li>Question 139 under the original harness</li><li>Counting the damage on all 599 questions</li><li>How many turns should the agent get?</li><li>More examples, side by side</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="arch">Part 1: What is a harness?</h2>
+<p class="lead">A harness is all the code between the model and the world. The model only ever writes text. The harness decides what that text is
+allowed to mean, runs it, shows the model what happened, and at the end decides whether the job was done.</p>
+<p>In an enterprise workflow this is the part you fully own, even when the model is a closed API you will never retrain. So before we learn anything,
+let us open the harness of our agent and look at every box.</p>
+<figure><img class="concept" src="concepts/arch_harness.svg" alt=""><figcaption><b>One question, one loop.</b> Blue boxes are the frozen model and the database, grey boxes are plain harness code, amber is the reward. Nothing in this picture learns. Everything in it shapes what the learning methods in later chapters are rewarded for.</figcaption></figure>
+<p class="qline">What does the model see when a question arrives?</p>
+<p>One user message, built once. It holds the name of the database, the full schema written as <code>CREATE TABLE</code> statements (for the bank
+database that is 8 tables: <code>account</code>, <code>card</code>, <code>client</code>, <code>disp</code>, <code>district</code>, <code>loan</code>,
+<code>order</code>, <code>trans</code>), the question, a one-line hint from the benchmark called the <i>evidence</i>, and the rules of the game: one action per
+turn, at most 6 turns. The system prompt on top is 238 characters long. Chapter 1 is about rewriting it.</p>
+<p class="qline">What can the model do on a turn?</p>
+<p>Exactly one of two things. It can <b>look</b>: write a query inside <code>&lt;sql&gt;…&lt;/sql&gt;</code> and see what it returns. Or it can
+<b>commit</b>: write its answer inside <code>&lt;final&gt;…&lt;/final&gt;</code>, which ends the episode. If it writes neither, the harness replies with a
+one-line reminder of the format and the turn is spent. If it writes both, the final wins.</p>
+<p class="qline">What does it get back after a look?</p>
+<p>The harness runs the query on SQLite in read-only mode, with a 30 second timeout, so the agent can neither change the data nor hang the loop. Then it
+sends back a short preview: the row count, the column names and the first 10 rows, cut at 2,000 characters. The model never sees a full table. It sees
+what an analyst sees in a query console.</p>
+<p class="qline">When does the episode end, and how is it graded?</p>
+<p>When the agent writes a final answer, or after 6 turns. If it never commits, the last query it ran is graded instead. Grading runs the agent's query
+and the correct query from the benchmark, turns each result into a <b>set of rows</b>, and compares the sets. Equal sets give a reward of 1, anything
+else gives 0. Row order and duplicate rows are ignored.</p>
+<div class="think"><span class="k">Think about it</span><p>Notice what the reward does <b>not</b> look at: the reasoning, the query text, the number of turns. Only the rows. A wrong query that happens to return the right rows earns a 1. We will meet exactly that case in chapter 1.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 2: Question 139 under the original harness</h2>
+<p>Our first harness had one small difference from the picture above: its instructions said <i>put your final answer inside &lt;final&gt;</i>, and the grader
+ran whatever was inside as SQL. Let us take an example:</p>
+<div class="ex"><b>Question 139</b> (database <code>financial</code>, a Czech bank): How many high-level credit cards have &quot;OWNER&quot; type of disposition?<br><b>Evidence:</b> High-level credit cards refers to the cards with the gold type.<br><b>Correct query:</b> <code>SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = &#x27;gold&#x27; AND T2.type = &#x27;OWNER&#x27;</code> → <b>88</b></div>
+<p>Two facts are needed. "Gold" is a value of <code>card.type</code>. "OWNER" is a value of <code>disp.type</code>, a different table: a disposition records
+which client may use which account, as owner or as a second user. So the query has to connect cards to dispositions through <code>disp_id</code>. Here is
+what the frozen 4B did, turn by turn, copied from the run file:</p>
+<div class="trace"><div class="th"><b>Frozen Qwen3-4B · original harness</b><span>6 turns · 6,012 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: 88</code><br><span class="obs">→ ERROR: OperationalError: near &quot;88&quot;: syntax error</span></li></ol></div>
+<p>Turn 1 puts both values on the same column: <code>type = 'gold' AND type = 'OWNER'</code>. No card can be both, so it returns 0. Turn 2 drops the
+OWNER part and gets 88. Turn 3 repeats turn 1. Then on turn 4 the agent finds a correct query: it filters cards by gold and keeps only those whose
+<code>disp_id</code> belongs to an OWNER disposition. 88 rows, the right number. Turn 5 checks it again. And on turn 6 it writes
+<code>&lt;final&gt;88&lt;/final&gt;</code>.</p>
+<p>So, the grader runs <code>88</code> as a SQL statement. SQLite answers <code>near "88": syntax error</code>, and the reward is 0.</p>
+<p class="key">The agent found the right query on turn 4, and still scored 0!</p>
+<p class="qline">Whose fault is it?</p>
+<p>The instruction said <i>answer</i>. To a model that has just watched a query return 88, the answer <i>is</i> 88. The harness meant <i>the query that
+produces the answer</i>. The model did what it was told; the contract between model and harness was ambiguous. The fix has two switches, and we can turn
+each on separately:</p>
+<p>① <b>One sentence</b> added to the protocol: <i>"Put the SQL query itself inside &lt;final&gt;, never the value it returned."</i><br>
+② <b>One check</b>: before grading, try to run the final. If it cannot run, do not grade it; send the error back and let the agent try again
+(not on the last turn).</p>
+<p>Now let us run question 139 again with both switches on:</p>
+<div class="trace"><div class="th"><b>Frozen Qwen3-4B · fixed harness</b><span>4 turns · 3,994 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<p>Now the final is a real query. But it is the turn-1 query, with both values on one column, and it returns 0. Because the prompt has one extra sentence,
+even greedy decoding takes a different path after turn 3, and this time the agent never finds the join.</p>
+<div class="think"><span class="k">Think about it</span><p>So the fix does not rescue question 139. It changes <i>how</i> the agent fails: from a <b>format failure</b> (the wrong kind of answer) to a <b>meaning failure</b> (the wrong query). Format failures are the harness's job, and it is cheap to fix them. Meaning failures are what the five learning methods in the next chapters go after. We will follow question 139 through every one of them.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="count">Part 3: Counting the damage on all 599 questions</h2>
+<p>One question is a story. Let us count. Under the original harness the 599 test answers fall into four groups:</p>
+<table><tr><th>original harness, 599 test questions</th><th>count</th></tr><tr><td class="">correct</td><td class="n ">157</td></tr><tr><td class="">final could not run as SQL</td><td class="n lose">323</td></tr><tr><td class="">ran, wrong rows</td><td class="n ">110</td></tr><tr><td class="">ran, no rows</td><td class="n ">9</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">157 / 599</td><td class="n">26.2%</td></tr><tr><td class="">323 / 599</td><td class="n">53.9% of answers never ran</td></tr><tr><td class="">finals with no SELECT or WITH at all (a bare value like 88)</td><td class="n">318</td></tr><tr><td class="">of those 318, right once the harness was fixed</td><td class="n">211</td></tr><tr><td class="">fixed harness: 362 / 599</td><td class="n">60.4%</td></tr><tr><td class="">(362 − 157) / 599 = 205 / 599</td><td class="n">+34.2 points</td></tr></table>
+<p>More than half of all answers died before they were compared with anything. And 211 of the 318 bare values belonged to questions the agent
+could answer correctly once it was told to hand in the query.</p>
+<div class="result"><span class="k">The result</span><p>One sentence and one check took the same frozen model from <span class='key'>26.2%</span> to <span class='key'>60.4%</span>: 205 more questions out of 599, +34.2 points!</p></div>
+<p class="qline">Do we need both switches?</p>
+<p>Let us turn them on one at a time.</p>
+<table><tr><th>harness</th><th>test accuracy</th><th>tokens / question</th><th>turns used</th><th>finals that could not run</th></tr><tr><td class="">neither</td><td class="n lose">26.2% <span style='color:var(--mut);font-size:.85em'>[22.5, 29.7]</span></td><td class="n ">3,056</td><td class="n ">2.48</td><td class="n ">323</td></tr><tr><td class="">protocol sentence only</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.6, 64.3]</span></td><td class="n ">3,089</td><td class="n ">2.44</td><td class="n ">2</td></tr><tr><td class="">validation retry only</td><td class="n ">61.6% <span style='color:var(--mut);font-size:.85em'>[57.8, 65.6]</span></td><td class="n ">3,856</td><td class="n ">3.06</td><td class="n ">11</td></tr><tr><td class="">both</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.3, 64.3]</span></td><td class="n ">3,117</td><td class="n ">2.46</td><td class="n ">0</td></tr></table>
+<figure><img src="figures/harness_ablation.png" alt=""><figcaption><b>Left: the two switches, alone and together. Right: the turn budget.</b> Held-out test, 599 questions, frozen 4B, seed prompt. Error bars are 95% bootstrap intervals.</figcaption></figure>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">sentence only: 362 / 599</td><td class="n">60.4%</td></tr><tr><td class="">check only: 369 / 599</td><td class="n">61.6%</td></tr><tr><td class="">tokens, check only vs sentence only: 3,856 / 3,089</td><td class="n">1.25×</td></tr></table>
+<p>Either switch alone recovers everything; together they do no better. Hence they fix the same failure from two sides. The sentence <b>prevents</b> the
+mistake. The check <b>catches</b> it and lets the agent repair it, which is why it costs 25% more tokens:
+the agent first makes the mistake, reads the error, and spends an extra turn. In production you want both, because the check also catches the
+mistakes no sentence anticipated.</p>
+<p class="analogy">Imagine a student who solves the problem correctly on rough paper, then writes only “88” in the box where the examiner expected the formula.</p>
+<figure class="meme"><img src="memes/meme_88.png" alt="A robot hands in an exam with 88 circled and a SYNTAX ERROR stamp"></figure>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="turns">Part 4: How many turns should the agent get?</h2>
+<p>Turns are how the agent looks at the data before it commits. So, first thing which comes to mind: why not let it answer in one shot? That is the
+cheapest possible agent. Let us measure it, and three larger budgets:</p>
+<table><tr><th>turn budget</th><th>test accuracy</th><th>tokens / question</th><th>turns actually used</th></tr><tr><td class="">1 turn</td><td class="n ">50.9% <span style='color:var(--mut);font-size:.85em'>[46.9, 55.1]</span></td><td class="n ">1,130</td><td class="n ">1.00</td></tr><tr><td class="">3 turns</td><td class="n ">58.9% <span style='color:var(--mut);font-size:.85em'>[54.9, 63.1]</span></td><td class="n ">2,739</td><td class="n ">2.24</td></tr><tr><td class="">6 turns</td><td class="n win">60.4% <span style='color:var(--mut);font-size:.85em'>[56.3, 64.3]</span></td><td class="n ">3,117</td><td class="n ">2.46</td></tr><tr><td class="">10 turns</td><td class="n ">60.9% <span style='color:var(--mut);font-size:.85em'>[56.9, 64.6]</span></td><td class="n ">3,277</td><td class="n ">2.54</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">1 turn: 305 / 599</td><td class="n">50.9%</td></tr><tr><td class="">6 turns: 362 / 599</td><td class="n">60.4%</td></tr><tr><td class="">1 → 6 turns: (362 − 305) / 599</td><td class="n">+9.5 points</td></tr><tr><td class="">tokens, 6 turns vs 1: 3,117 / 1,130</td><td class="n">2.76×</td></tr><tr><td class="">6 → 10 turns: (365 − 362) / 599</td><td class="n">+0.5 points</td></tr></table>
+<p>With one turn the agent must guess column names and values it has never seen: 41 of its answers do not run and
+44 return no rows. With room to look, those mostly disappear.</p>
+<p class="key">Looking before answering is worth 9.5 points, for 2.8× the tokens!</p>
+<p>But the gain flattens fast. Under a 6-turn budget the agent uses 2.46 turns on average, under 10 turns 2.54. It stops by itself
+long before the limit, so a bigger budget changes almost nothing (+3 questions, well inside the noise). We keep 6 turns for every chapter.</p>
+<p class="analogy">A new analyst who opens the table before writing the report makes fewer mistakes than one who writes the report from memory; opening it ten times does not help further.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="replay">Part 5: More examples, side by side</h2>
+<p>Here are real test questions that the original harness lost and the fixed harness won. Step through them: in almost every case the agent ran a good query,
+read the number, and handed in the number.</p>
+<div class="replay"><div class="bar"><b>Same agent, two harnesses (test questions): example 1 of 8 (all on the website)</b></div><div class="q"><b>california_schools</b> · What is the total number of schools whose total SAT scores are greater or equal to 1500 whose mailing city is Lakeport?<br><span style="color:var(--mut);font-size:13px">Gold answer: 2</span></div><div class="cols"><div class="col"><h4 style="color:#5C626F">original harness</h4><div class="obs">original harness: whatever is inside &lt;final&gt; is graded</div><div class="turn">sql: SELECT s.School, s.CDSCode, s.COUNTY AS MailingCounty, s.MAILCITY AS MailingCity, sats.AvgScrRead, sats.AvgScrMath, sats.AvgScrWrite, (sats.AvgScrRead + sats.AvgScrMath + sats.AvgScrWrite) AS TotalSATScore FROM schools s JOIN satscores sats ON s.CDSCode = sats…</div><div class="obs">→ 2 row(s). Columns: School, CDSCode, MailingCounty, MailingCity, AvgScrRead, AvgScrMath, AvgScrWrite, TotalSATScore
+NULL </div><div class="turn final">final: 2</div><div class="obs">→ ERROR: OperationalError: near &quot;2&quot;: syntax error</div><div class="verdict" style="color:#A8402F">✗ wrong</div></div><div class="col"><h4 style="color:#D400BC">fixed harness</h4><div class="obs">fixed harness: the final must be a runnable query</div><div class="turn">sql: SELECT COUNT(*) FROM satscores s JOIN schools sc ON s.cds = sc.CDSCode WHERE (s.AvgScrRead + s.AvgScrMath + s.AvgScrWrite) &gt;= 1500 AND sc.MailCity = &#x27;Lakeport&#x27;;</div><div class="obs">→ 1 row(s). Columns: COUNT(*)
+2</div><div class="turn final">final: SELECT COUNT(*) FROM satscores s JOIN schools sc ON s.cds = sc.CDSCode WHERE (s.AvgScrRead + s.AvgScrMath + s.AvgScrWrite) &gt;= 1500 AND sc.MailCity = &#x27;Lakeport&#x27;;</div><div class="obs">→ 1 row(s). Columns: COUNT(*)
+2</div><div class="verdict" style="color:#2F7D5C">✓ correct</div></div></div></div>
+
+<h2 class="part" id="honesty">Part 6: What this does not show</h2>
+<p><b>Nothing here is learned.</b> We include it because it sets the baseline every other chapter improves on, and because in our experience it is where most
+enterprise agent failures actually live.<br>
+<b>Every optimiser would have optimised the broken reward.</b> A prompt optimiser would have written prompts that dodge the bug; a verifier would have learned
+that bare numbers are always wrong. Neither would have told us the harness was broken. Read failure traces before you optimise anything.<br>
+<b>The fixed harness can still be gamed.</b> The reward checks rows, not reasoning. Chapter 1 shows a prompt that gets question 139 "right" with a query that
+ignores half the question.</p>
+<div class="think"><span class="k">Next</span><p>So, now the contract is fixed and the agent is at 60.4%. Question 139 is still wrong, and so are 237 others. The cheapest thing left to change is the instructions themselves. Can a teacher model read the agent's failures and write it a better prompt? That is chapter 1.</p></div>
+</section><section class="chapter" id="gepa"><p class="eyebrow">Chapter</p><h1 class="title" style="text-align:left">1 · Prompt: Can a teacher model write a better prompt for our agent?</h1><p class="tag" style="text-align:left;margin-left:0">Chapter 1. GEPA rewrites the agent's system prompt from its own failure traces. Three runs, two teacher models, 15,000 rollouts: most rewrites hurt, and the teacher decided whether the best one survived the test set.</p>
+<div class="stats">
+<div class="stat"><div class="n">60.4%</div><div class="l">seed prompt, frozen 4B (test)</div></div>
+<div class="stat"><div class="n">63.1%</div><div class="l">best prompt written by Claude as teacher (test)</div></div>
+<div class="stat"><div class="n">58.1%</div><div class="l">best prompt written by Qwen3-235B as teacher (test)</div></div>
+<div class="stat"><div class="n">39/45</div><div class="l">kept prompts that scored below the seed on validation</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>What GEPA is: one iteration, box by box</li><li>What the teacher reads, using question 139</li><li>The rollout bill, worked out by hand</li><li>Three runs, two teachers: the numbers</li><li>Question 139 under three prompts</li><li>What the better teacher wrote</li><li>More examples, side by side</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="arch">Part 1: What GEPA is</h2>
+<p class="lead">A prompt is the cheapest thing in an agent to change, and the reward tells us whether a change helped. GEPA (Agrawal et al., 2025) turns that into
+a search: let a teacher model read the agent's failures, write a new prompt, test it, and keep it if it is better.</p>
+<p>It is reinforcement learning in the broad sense: the agent acts, gets a reward, and the policy changes to earn more reward. Only here the policy is a
+paragraph of text, and the update is written by another language model instead of computed by a gradient. DSPy and Databricks Agent Bricks ship versions of it,
+so it is also the method an enterprise team is most likely to try first. Let us open one iteration.</p>
+<figure><img class="concept" src="concepts/arch_gepa.svg" alt=""><figcaption><b>One GEPA iteration.</b> Magenta is what learns (the pool of prompts and the teacher's rewrite), blue is the frozen 4B running on questions, amber is the reward turned into text. Green numbers are the rollouts each step costs.</figcaption></figure>
+<p class="qline">① Which prompt do we try to improve?</p>
+<p>GEPA keeps a pool of every prompt that has passed the gate so far. It does not always pick the one with the best average. It picks among the prompts that are
+the best on <i>at least one</i> validation question (the Pareto front), so a prompt that is worse on average but uniquely good at, say, date questions still gets
+improved. At the start the pool holds only our 238-character seed prompt.</p>
+<p class="qline">② and ③ What evidence does the teacher get?</p>
+<p>The chosen prompt runs on a <b>minibatch of 6 training questions</b>. For each, the adapter we wrote builds a record: the question, every turn the agent took with
+the result it saw, and, if the answer was wrong, the agent's final query, the correct query, and the correct result. The reward is turned from a number into
+text the teacher can reason about.</p>
+<p class="qline">④ What does the teacher do?</p>
+<p>It reads all 6 records and writes a complete new system prompt. That is the only call to the teacher model in the iteration. We tried two teachers:
+Qwen3-235B (the same open model the router escalates to in chapter 3) and Claude Opus 5.5.</p>
+<p class="qline">⑤ and ⑥ How do we know the new prompt is better?</p>
+<p>The new prompt runs on <b>the same 6 questions</b>. If it gets more of them right than the old prompt did, it passes the gate. If not, it is thrown away
+and the iteration ends.</p>
+<p class="qline">⑦ What happens to a prompt that passes?</p>
+<p>It is scored on all <b>300 validation questions</b> and added to the pool. At the end of the run, the prompt with the best validation score is the answer.
+Validation and training questions both come from the pool; the 599 test questions are never used.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="record">Part 2: What the teacher reads</h2>
+<p>Let us take an example. Question 139 is a test question, so GEPA never saw it. But if it had been in a minibatch with the seed prompt, this is exactly the
+record the teacher would have read, built by the same code from the real run file:</p>
+<pre style="white-space:pre-wrap;font-size:12px">Inputs: database=financial; question=How many high-level credit cards have &quot;OWNER&quot; type of disposition?; evidence=High-level credit cards refers to the cards with the gold type.
+
+Generated Outputs:
+Turn 1 [sql]: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;
+  -&gt; 1 row(s). Columns: COUNT(*) / 0
+Turn 2 [sql]: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;
+  -&gt; 1 row(s). Columns: COUNT(*) / 88
+Turn 3 [sql]: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;
+  -&gt; 1 row(s). Columns: COUNT(*) / 0
+Turn 4 [final]: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;
+  -&gt; 1 row(s). Columns: COUNT(*) / 0
+
+Feedback: Incorrect.
+Agent&#x27;s final query (final): SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;
+Agent&#x27;s final result: 1 row(s). Columns: COUNT(*) / 0
+Gold query: SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = &#x27;gold&#x27; AND T2.type = &#x27;OWNER&#x27;
+Gold result: 1 row(s). Columns: COUNT(T1.card_id) / 88
+Explain to yourself which general habit would have produced the gold result, not a fact about this one question.</pre>
+<p>Look at the last line. We asked the teacher for a <i>general habit</i> rather than a fact about one question, because a prompt that memorises answers
+to training questions helps nobody on new ones. Keep this instruction in mind; one of the two teachers ignored it, and that turned out to matter.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="bill">Part 3: The rollout bill, worked out by hand</h2>
+<p>Every arrow in the picture that runs the 4B costs rollouts, and we gave each run a budget of about 5,000. So, where does the budget go? Let us count for the
+Claude run, which made 18 teacher calls and kept 15 prompts:</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">seed prompt on validation: 1 × 300</td><td class="n">300</td></tr><tr><td class="">18 iterations × (6 old + 6 new) on minibatches</td><td class="n">216</td></tr><tr><td class="">15 prompts passed the gate, each validated: 15 × 300</td><td class="n">4,500</td></tr><tr><td class="">total</td><td class="n">5,016</td></tr><tr><td class="">share spent on validation: 4,800 / 5,016</td><td class="n">95.7%</td></tr></table>
+<p>The 216 minibatch rollouts are the only ones where the teacher learns anything. The rest only <i>grade</i> prompts that already
+passed the gate.</p>
+<p class="key">95.7% of the budget went to grading, and 4.3% to learning!</p>
+<p class="qline">Why does the gate let so many prompts through?</p>
+<p>Because 6 questions is a tiny exam. Let us see what one question is worth on each set:</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">one question on the 6-question gate: 1 / 6</td><td class="n">16.7 points</td></tr><tr><td class="">one question on validation: 1 / 300</td><td class="n">0.33 points</td></tr><tr><td class="">one question on test: 1 / 599</td><td class="n">0.17 points</td></tr></table>
+<p>On the gate, a single lucky flip is a 16.7-point "improvement". A prompt that is no better at all passes whenever chance breaks its way, and then costs
+300 rollouts to find out. Across all three runs:</p>
+<p class="key">45 prompts passed the 6-question gate. On 300 questions, 5 of them beat the seed, 1 tied, and 39 were worse!</p>
+<figure class="meme"><img src="memes/meme_gate.png" alt="45 prompts passed a 6-question gate; 5 beat the seed on 300 questions"></figure>
+<p class="analogy">It is like hiring on the strength of a six-question quiz: many candidates ace it by luck, and you then pay for a full month of probation to find out.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="numbers">Part 4: Three runs, two teachers: the numbers</h2>
+<table><tr><th></th><th>teacher</th><th>kept</th><th>worse than seed</th><th>teacher calls</th><th>val: seed</th><th>val: best</th><th>test: best prompt</th><th>test vs seed</th></tr><tr><td class="">run 1</td><td class="n ">Qwen3-235B</td><td class="n ">15</td><td class="n ">13</td><td class="n ">37</td><td class="n ">55.3%</td><td class="n ">56.7%</td><td class="n ">58.1% <span style='color:var(--mut);font-size:.85em'>[54.3, 61.9]</span></td><td class="n ">-2.3 pts <span style='color:var(--mut);font-size:.85em'>[-4.8, +0.2]</span></td></tr><tr><td class="">run 2</td><td class="n ">Qwen3-235B</td><td class="n ">15</td><td class="n ">15</td><td class="n ">21</td><td class="n ">60.7%</td><td class="n ">60.7%</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.4, 64.3]</span></td><td class="n ">+0.0 pts <span style='color:var(--mut);font-size:.85em'>[+0.0, +0.0]</span></td></tr><tr><td class="">run 3</td><td class="n ">Claude Opus 5.5</td><td class="n ">15</td><td class="n ">11</td><td class="n ">18</td><td class="n ">56.0%</td><td class="n ">58.0%</td><td class="n ">63.1% <span style='color:var(--mut);font-size:.85em'>[59.3, 66.9]</span></td><td class="n ">+2.7 pts <span style='color:var(--mut);font-size:.85em'>[-0.3, +5.5]</span></td></tr></table>
+<figure><img src="figures/gepa_candidates.png" alt=""><figcaption><b>Every prompt GEPA kept, against the seed prompt on the same validation questions.</b> Points below the dashed line are worse than the 238-character prompt we started from.</figcaption></figure>
+<p class="qline">Why is the best validation score not the real score?</p>
+<p>Run 1's winner scored 56.7% on validation against the seed's 55.3%. On test it lost 2.3 points. Nothing went
+wrong; this is what picking a maximum does. If you score 15 prompts that are all about as good as the seed, the luckiest of them will look better than the
+seed on validation by construction. The test set is where that luck runs out.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">run 1, validation: 56.7% − 55.3%</td><td class="n">+1.3 points</td></tr><tr><td class="">run 1, test: 23 fixed − 37 broken = -14, / 599</td><td class="n">-2.3 points</td></tr><tr><td class="">run 2: no kept prompt beat the seed on validation</td><td class="n">kept the seed</td></tr><tr><td class="">Claude, validation: 58.0% − 56.0%</td><td class="n">+2.0 points</td></tr><tr><td class="">Claude, test: 48 fixed − 32 broken = 16, / 599</td><td class="n">+2.7 points</td></tr></table>
+<div class="result"><span class="k">The result</span><p>Same loop, same budget, same questions. With the open 235B as teacher the best prompt lost <span class='key'>2.3 points</span> on test. With Claude as teacher it gained <span class='key'>2.7 points</span> (+2.7 pts <span style='color:var(--mut);font-size:.85em'>[-0.3, +5.5]</span>), the largest single change to the frozen 4B on this site!</p></div>
+<figure><img src="figures/gepa_test.png" alt=""><figcaption><b>Held-out test accuracy, 95% bootstrap intervals.</b> Same frozen 4B weights in every 4B bar; only the system prompt differs.</figcaption></figure>
+<p>The interval for Claude's prompt only just reaches below zero, so treat the gain as likely, not certain. The Claude teacher cost about $1.50 in API calls
+(96k tokens in, 56k out). The longer prompt is paid on every question instead: the 4B now reads
+8,624 tokens per question against 3,117 with the seed, 2.8× as many.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 5: Question 139 under three prompts</h2>
+<p>Now let us go back to our running question and run it with each run's best prompt.</p>
+<div class="trace"><div class="th"><b>Seed prompt (written by us)</b><span>4 turns · 3,994 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<div class="trace"><div class="th"><b>Best prompt from the Qwen3-235B teacher</b><span>6 turns · 10,218 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<div class="trace"><div class="th"><b>Best prompt from the Claude teacher</b><span>2 turns · 6,124 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<p>The 235B's prompt makes the agent repeat the same impossible filter for six turns, reading 10,068 prompt tokens along the way. Claude's prompt gets a
+reward of 1 in two turns. But look at the query: <code>SELECT COUNT(*) FROM card WHERE type = 'gold'</code>. It never looks at dispositions at all. It
+counts every gold card, owner or not.</p>
+<p class="qline">So why does it score 1?</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">gold cards with an OWNER disposition (the correct query)</td><td class="n">88</td></tr><tr><td class="">all gold cards (the Claude-prompt query, turn 1)</td><td class="n">88</td></tr><tr><td class="">gold cards whose holder is not an OWNER: 88 − 88</td><td class="n">0</td></tr></table>
+<p>In this bank every gold card happens to belong to an account owner, so the OWNER filter removes nothing. The reward compares rows, the rows are equal,
+and a query that ignores half the question earns full marks.</p>
+<div class="think"><span class="k">Think about it</span><p>This is the first assumption from the overview, caught in the act: the reward checks the rows, not the reasoning. Claude's prompt has no section about the bank database (debit_card_specializing, european_football_2, financial are the 3 databases it never mentions), so this is not knowledge. One plausible reason it skipped the join is its own rule 5: <i>join only the tables you need</i>. On this question that rule was lucky. Some of the 48 questions it fixed may be lucky in the same way; a stricter reward (comparing query structure, or testing on a second copy of the data with different values) would tell.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="prompts">Part 6: What the better teacher wrote</h2>
+<p>Both winning prompts are long numbered lists. The 235B's is 3,294 characters, Claude's 8,683. But they contain different
+kinds of sentences. The 235B wrote general advice: <i>understand the question fully, use correct join logic, prefer simplicity and precision</i>. It names no
+database. Claude ignored our "general habit" instruction for part of its prompt and added a section it titled <b>Known database facts</b>: for
+8 of the 11 databases, which table holds which column, how tables join, and how values are stored.</p>
+<figure class="meme"><img src="memes/meme_teachers.png" alt="Two blackboards: generic advice from the 235B teacher, database facts from Claude"></figure>
+<p class="analogy">One mentor tells the new hire to “be careful with joins”; the other hands them a sheet saying which key joins which table.</p>
+<p>That is the same kind of thing the memory in <a href="#memory">chapter 2</a> provides, written once by a teacher instead of retrieved per question. Here are
+the prompts in full:</p>
+<div class="grid2"><div><p class="eyebrow">Seed prompt (written by us)</p><div class="prompt seed">You are a careful data analyst who answers business questions by writing SQLite queries. Explore the database when you are unsure about tables, columns or value formats, then submit one final SQL query that answers exactly what was asked.</div>
+<p class="eyebrow">Best prompt, Qwen3-235B teacher (run 1)</p><div class="prompt">You are a careful data analyst who answers business questions by writing accurate SQLite queries. Follow these guidelines meticulously:
+
+1. **Understand the Question Fully**: Before writing any query, ensure you understand what is being asked. Pay close attention to keywords such as &quot;how many&quot;, &quot;which&quot;, &quot;fastest&quot;, &quot;highest&quot;, or &quot;not in&quot;, as they dictate the type of operation (e.g., COUNT, MAX, exclusion).
+
+2. **Explore the Schema First if Needed**: If you are unsure about table names, column names, or relationships, simulate exploration by recalling common database patterns or consider joining through known identifiers (e.g., IDs, codes, UUIDs). However, avoid making incorrect assumptions about column existence (e.g., assuming a `language` column exists directly on a `sets` table when it may be in a related translation table).
+
+3. **Use Correct Join Logic**: When joining tables:
+   - Ensure the join condition is logically and syntactically correct.
+   - Use appropriate join keys (e.g., `code`, `uuid`, `setId`) and verify referential integrity.
+   - Prefer direct and clean joins over convoluted subqueries or redundant self-joins.
+
+4. **Avoid Redundant Joins and Unnecessary Tables**: Only join tables that are necessary to extract the required data. For example, if the information is already present in a linking table (like `connec … (full prompt on the website)</div></div>
+<div><p class="eyebrow">Best prompt, Claude teacher (run 3)</p><div class="prompt best">You are a careful data analyst. You answer business questions by writing SQLite queries against a named database. Each task gives you:
+- database: the database name (for example superhero, card_games, toxicology, codebase_community, student_club, formula_1, thrombosis_prediction, california_schools)
+- question: a business question in plain language
+- evidence: hints that map phrases in the question to columns, values or formulas
+
+You work in turns. In each turn you can run one exploratory SQL query and see its result. At the end you submit one final SQL query. Grading runs your final query and compares its result with the result of a hidden gold query. The rows must match, and the number and order of columns must match. The following all make the answer wrong:
+- extra columns or missing columns
+- a different row count, including duplicates that were removed or kept
+- a different row shape (one row with two columns versus two rows with one column)
+
+## Workflow
+1. **Read the evidence first.** Treat its column names, tables and formulas as authoritative.
+   - Use formulas as written. For example, &quot;MAX(DIVIDE(spent, amount))&quot; becomes `ORDER BY spent / amount DESC LIMIT 1`.
+   - &quot;X refers to column&quot; tells you which column to return or filter on.
+   - If the evidence says &quot;distinct&quot;, use COUNT(DISTINCT ...).
+   - If the evidence names specific columns as … (full prompt on the website)</div></div></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="replay">Part 7: More examples, side by side</h2>
+<p>A prompt change moves questions in both directions. Here are test questions Claude's prompt fixed, then ones it broke.</p>
+<div class="replay"><div class="bar"><b>Seed prompt vs evolved prompt: questions it fixed: example 1 of 8 (all on the website)</b></div><div class="q"><b>california_schools</b> · Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?<br><span style="color:var(--mut);font-size:13px">Gold answer: 2</span></div><div class="cols"><div class="col"><h4 style="color:#5C626F">seed prompt</h4><div class="obs">… 2 exploratory turns omitted …</div><div class="turn final">final: SELECT COUNT(*) FROM satscores s JOIN frpm f ON s.cds = f.CDSCode WHERE s.AvgScrMath &gt; 560 AND f.`Charter School (Y/N)` = 1;</div><div class="obs">→ 1 row(s). Columns: COUNT(*)
+5</div><div class="verdict" style="color:#A8402F">✗ wrong</div></div><div class="col"><h4 style="color:#D400BC">GEPA-evolved prompt</h4><div class="obs">… 3 exploratory turns omitted …</div><div class="turn final">final: SELECT COUNT(*) FROM schools JOIN satscores ON schools.CDSCode = satscores.cds WHERE satscores.AvgScrMath &gt; 560 AND schools.FundingType = &#x27;Directly funded&#x27;;</div><div class="obs">→ 1 row(s). Columns: COUNT(*)
+2</div><div class="verdict" style="color:#2F7D5C">✓ correct</div></div></div></div>
+<div class="replay"><div class="bar"><b>…and questions it broke: example 1 of 8 (all on the website)</b></div><div class="q"><b>california_schools</b> · What is the administrator&#x27;s email address of the chartered school with the fewest students enrolled in grades 1 through 12?<br><span style="color:var(--mut);font-size:13px">Gold answer: mjennings@kesd.org</span></div><div class="cols"><div class="col"><h4 style="color:#5C626F">seed prompt</h4><div class="turn">sql: SELECT s.AdmEmail1, s.AdmEmail2, s.AdmEmail3, f.`Enrollment (K-12)` FROM frpm f JOIN schools s ON f.CDSCode = s.CDSCode WHERE f.`Charter School (Y/N)` = 1 ORDER BY f.`Enrollment (K-12)` ASC LIMIT 10;</div><div class="obs">→ 10 row(s). Columns: AdmEmail1, AdmEmail2, AdmEmail3, Enrollment (K-12)
+mjennings@kesd.org | NULL | NULL | 2.0
+admin@yose</div><div class="turn final">final: SELECT s.AdmEmail1 FROM frpm f JOIN schools s ON f.CDSCode = s.CDSCode WHERE f.`Charter School (Y/N)` = 1 ORDER BY f.`Enrollment (K-12)` ASC LIMIT 1;</div><div class="obs">→ 1 row(s). Columns: AdmEmail1
+mjennings@kesd.org</div><div class="verdict" style="color:#2F7D5C">✓ correct</div></div><div class="col"><h4 style="color:#D400BC">GEPA-evolved prompt</h4><div class="turn">sql: SELECT s.AdmEmail1, s.AdmEmail2, s.AdmEmail3 FROM schools s JOIN frpm f ON s.CDSCode = f.CDSCode WHERE f.`Charter School (Y/N)` = 1 ORDER BY f.`Enrollment (K-12)` ASC LIMIT 1</div><div class="obs">→ 1 row(s). Columns: AdmEmail1, AdmEmail2, AdmEmail3
+mjennings@kesd.org | NULL | NULL</div><div class="turn final">final: SELECT s.AdmEmail1, s.AdmEmail2, s.AdmEmail3 FROM schools s JOIN frpm f ON s.CDSCode = f.CDSCode WHERE f.`Charter School (Y/N)` = 1 ORDER BY f.`Enrollment (K-12)` ASC LIMIT 1</div><div class="obs">→ 1 row(s). Columns: AdmEmail1, AdmEmail2, AdmEmail3
+mjennings@kesd.org | NULL | NULL</div><div class="verdict" style="color:#A8402F">✗ wrong</div></div></div></div>
+
+<h2 class="part" id="honesty">Part 8: What this does not show</h2>
+<p><b>One run per teacher.</b> Claude's gain comes from a single 5,000-rollout run, and the two 235B runs disagree with each other. A second Claude seed would tell
+us how much of the gain is the teacher and how much is luck.<br>
+<b>Some fixes may be lucky.</b> Question 139 shows that a right answer can come from a wrong query. We did not check how many of the 48 fixes are like it.<br>
+<b>Our agent was already well instructed.</b> After the harness fix the 4B's failures are about meaning (which column, which join), not format, so there is less for a
+prompt to fix than in GEPA's published tasks.<br>
+<b>Settings matter.</b> A larger gate minibatch, a smaller validation set, or a cap on prompt length would each change the result. We used the library defaults
+except a 6-question minibatch and a 300-question validation set.<br>
+<b>Noise is real.</b> vLLM's greedy decoding is not bit-identical across batches: the same seed prompt on the same 300 validation questions scored 55.3%
+in run 1 and 56.0% in run 3 (2 questions apart). Run 2 used a different random split.<br>
+<b>We wasted a first run.</b> Our adapter was missing an attribute GEPA expects; every proposal failed silently and 1,350 rollouts re-scored the seed prompt. We
+discarded it. Check that new candidates appear in the first few iterations.</p>
+<div class="think"><span class="k">Next</span><p>So, a teacher can write knowledge into a prompt, once, for everyone. But the knowledge was distilled from 300 training questions and compressed into 8,683 characters. What if, instead, the agent simply looked up the past questions most like the one in front of it? That is chapter 2.</p></div>
+</section><section class="chapter" id="memory"><p class="eyebrow">Chapter</p><h1 class="title" style="text-align:left">2 · Memory: Can an agent learn from experience without training?</h1><p class="tag" style="text-align:left;margin-left:0">Chapter 2. An experience memory: before each question, show the frozen agent its most similar past cases. Three ways of deciding what to remember, including one that needs no labels.</p>
+<div class="stats">
+<div class="stat"><div class="n">60.4%</div><div class="l">no memory (test)</div></div>
+<div class="stat"><div class="n">61.3%</div><div class="l">memory: own past successes</div></div><div class="stat"><div class="n">59.9%</div><div class="l">memory: verifier-approved answers</div></div><div class="stat"><div class="n">62.8%</div><div class="l">memory: expert-written examples</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>The architecture: a notebook in front of a frozen model</li><li>Finding the neighbours of question 139, by hand</li><li>Question 139 with memory</li><li>The numbers on all 599 questions</li><li>Memory without labels</li><li>More examples, side by side</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="arch">Part 1: A notebook in front of a frozen model</h2>
+<p class="lead">People get better at a job partly by remembering what worked last time. An agent can do the same without any training: keep solved cases,
+find the ones most like the new question, and show them as worked examples.</p>
+<p>Systems such as Memento and ACE (2025) frame this as reinforcement learning over a memory instead of over weights. The reward decides what gets written into
+memory; retrieval decides what the agent reads. The model's weights never change. Its notebook does. Here is ours, box by box.</p>
+<figure><img class="concept" src="concepts/arch_memory.svg" alt=""><figcaption><b>Memory, built once, read before every question.</b> Grey is plain code, amber is the decision about what to keep (driven by the reward), magenta is the memory that learns, blue the frozen 4B.</figcaption></figure>
+<p class="qline">What goes into the memory?</p>
+<p>Only the 933 pool questions. Never a test question. For each kept pool question we store its text (question plus evidence) and a query that answers it.
+We compare three rules for deciding what to keep:</p>
+<p><span class="lbl">own</span> the 4B's own final query, kept only if the reward said it was right. 535 of the 933 pool questions qualify. This is the
+honest RL version: the only label is the reward we already compute.<br>
+<span class="lbl">verifier</span> the 4B's own final query, kept if the verifier from <a href="#verifier">chapter 4</a> trusts it (score ≥ 0.5). No labels at all,
+which is what production usually looks like.<br>
+<span class="lbl">expert</span> the correct query written by the benchmark's authors, for all 933 questions. This is the upper reference: a memory with no
+mistakes in it.</p>
+<p class="qline">How do we find similar questions?</p>
+<p>With TF-IDF, which needs no model at all. Every question becomes a long vector with one number per word and per pair of words. A word gets a high number
+when it appears in this question (TF, term frequency) <i>and</i> is rare across all questions (IDF, inverse document frequency). Two questions are similar
+when they share rare words. We search only questions from the same database and keep the top 3.</p>
+<p class="qline">What does the agent see?</p>
+<p>The 3 retrieved cases, written as worked examples, are placed in front of the usual user message. Everything else, the harness, the system prompt, the
+turn budget, stays exactly as in chapter 0.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="tfidf">Part 2: Finding the neighbours of question 139, by hand</h2>
+<p>Let us take our question and find its nearest neighbour among the 67 pool questions on the bank database.</p>
+<div class="ex"><b>Question 139:</b> How many high-level credit cards have &quot;OWNER&quot; type of disposition? High-level credit cards refers to the cards with the gold type.<br><b>Pool question 194:</b> Provide the IDs and age of the client with high level credit card, which is eligible for loans. the credit card is high-level refers to card.type = &#x27;gold&#x27;; eligible for loans refers to disp.type = &#x27;OWNER&#x27;</div>
+<p>First, the IDF part. "the" appears in most questions, so its weight is low: idf = 1.15. "high level" appears in very few, so idf = 7.24.
+That is the whole trick: rare words count, common words hardly do. Both vectors are scaled to length 1, so the cosine similarity is simply the sum, over shared
+words, of the two weights multiplied:</p>
+<table class="calc"><tr><th>shared term</th><th>idf</th><th>weight in Q139</th><th>weight in Q194</th><th>product</th></tr><tr><td class="">“high level”</td><td class="">7.24</td><td class="">0.315</td><td class="">0.242</td><td class="n">0.315 × 0.242 = 0.0763</td></tr><tr><td class="">“high”</td><td class="">6.14</td><td class="">0.267</td><td class="">0.206</td><td class="n">0.267 × 0.206 = 0.0549</td></tr><tr><td class="">“credit”</td><td class="">5.63</td><td class="">0.245</td><td class="">0.188</td><td class="n">0.245 × 0.188 = 0.0461</td></tr><tr><td class="">“level credit”</td><td class="">7.24</td><td class="">0.315</td><td class="">0.143</td><td class="n">0.315 × 0.143 = 0.0450</td></tr><tr><td class="">“level”</td><td class="">4.22</td><td class="">0.184</td><td class="">0.141</td><td class="n">0.184 × 0.141 = 0.0260</td></tr><tr><td class="">“type”</td><td class="">3.87</td><td class="">0.168</td><td class="">0.130</td><td class="n">0.168 × 0.130 = 0.0218</td></tr><tr><td class="">“gold”</td><td class="">6.39</td><td class="">0.164</td><td class="">0.126</td><td class="n">0.164 × 0.126 = 0.0207</td></tr><tr><td class="">“owner”</td><td class="">5.24</td><td class="">0.135</td><td class="">0.104</td><td class="n">0.135 × 0.104 = 0.0140</td></tr><tr><td class="">6 common words (with, the, refers to, refers, to, of)</td><td class="">≈ 1.2–2.5</td><td class=""></td><td class=""></td><td class="n">0.0111</td></tr><tr><td class=""><b>cosine similarity = sum of the column</b></td><td class=""></td><td class=""></td><td class=""></td><td class="n"><b>0.316</b></td></tr></table>
+<p>"High level", "credit", "gold" and "owner" carry most of the similarity. The three nearest pool questions are:</p>
+<table class="calc"><tr><th>neighbour</th><th>similarity</th></tr><tr><td class="">question 194: Provide the IDs and age of the client with high level credit card, which is eligible for loans.</td><td class="n">cosine 0.316</td></tr><tr><td class="">question 143: What are the accounts that have gold credit cards?</td><td class="n">cosine 0.251</td></tr><tr><td class="">question 146: Who are the female account holders who own credit cards and also have loans?</td><td class="n">cosine 0.132</td></tr></table>
+<p>Now look at what neighbour 1 carries with it: its evidence says <code>card.type = 'gold'</code> and <code>disp.type = 'OWNER'</code>, exactly the two facts our
+question needs, and its correct query joins <code>disp</code> to <code>card</code> on <code>disp_id</code>, exactly the join the 4B kept missing.</p>
+<p class="key">Simple word counting found, among 67 questions, the one that contains the missing join!</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 3: Question 139 with memory</h2>
+<p>This is the block the agent reads before the question (expert memory):</p>
+<pre style="white-space:pre-wrap;font-size:12px">Worked examples on this database: similar questions with a correct query. Reuse what helps; the new question may differ.
+1. Question: Provide the IDs and age of the client with high level credit card, which is eligible for loans.
+   Evidence: the credit card is high-level refers to card.type = &#x27;gold&#x27;; eligible for loans refers to disp.type = &#x27;OWNER&#x27;
+   Query: SELECT T1.client_id, STRFTIME(&#x27;%Y&#x27;, CURRENT_TIMESTAMP) - STRFTIME(&#x27;%Y&#x27;, T3.birth_date) FROM disp AS T1 INNER JOIN card AS T2 ON T2.disp_id = T1.disp_id INNER JOIN client AS T3 ON T1.client_id = T3.client_id WHERE T2.type = &#x27;gold&#x27; AND T1.type = &#x27;OWNER&#x27;
+2. Question: What are the accounts that have gold credit cards?
+   Evidence: (none)
+   Query: SELECT T2.account_id FROM disp AS T2 INNER JOIN card AS T1 ON T1.disp_id = T2.disp_id WHERE T1.type = &#x27;gold&#x27;
+3. Question: Who are the female account holders who own credit cards and also have loans?
+   Evidence: Female refers to gender = &#x27;F&#x27;
+   Query: SELECT T1.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T5 ON T2.account_id = T5.account_id INNER JOIN loan AS T3 ON T5.account_id = T3.account_id INNER JOIN card AS T4 ON T2.disp_id = T4.disp_id WHERE T1.gender = &#x27;F&#x27;</pre>
+<div class="trace"><div class="th"><b>No memory (chapter 0)</b><span>4 turns · 3,994 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<div class="trace"><div class="th"><b>Memory: expert-written examples</b><span>2 turns · 2,594 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<div class="trace"><div class="th"><b>Memory: own past successes</b><span>2 turns · 2,426 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND disp_id IN (SELECT disp_id FROM disp WHERE type = &#x27;OWNER&#x27;);</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<div class="trace"><div class="th"><b>Memory: verifier-approved answers</b><span>2 turns · 2,449 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT c.type, d.type FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = &#x27;gold&#x27;;</code><br><span class="obs">→ 88 rows, columns type, type</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card c JOIN disp d ON c.disp_id = d.disp_id WHERE c.type = &#x27;gold&#x27; AND d.type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<p>All three memories turn the question around. The own and verifier memories do not even contain question 194 (the 4B got it wrong, so it never entered
+them), but each still holds at least one query joining <code>card</code> to <code>disp</code> on <code>disp_id</code>, and that is enough.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">no memory: 3,836 + 158 tokens, 4 turns</td><td class="n">reward 0</td></tr><tr><td class="">expert memory: 2,518 + 76 tokens, 2 turns</td><td class="n">reward 1</td></tr><tr><td class="">tokens saved on this question: 1 − 2,594 / 3,994</td><td class="n">35%</td></tr></table>
+<p class="key">Three worked examples turned a wrong answer in 4 turns into a right one in 2!</p>
+<p class="analogy">A new analyst who finds last month's report on the same table in the shared drive copies the join instead of guessing it.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="numbers">Part 4: The numbers on all 599 questions</h2>
+<p>One question is a story. Let us count.</p>
+<table><tr><th>memory</th><th>test accuracy</th><th>vs no memory</th><th>tokens / question</th><th>fixed / broken</th></tr><tr><td class="">no memory (seed prompt)</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.8, 64.1]</span></td><td class="n ">—</td><td class="n ">3,117</td><td class="n ">—</td></tr><tr><td class="">own past successes</td><td class="n ">61.3% <span style='color:var(--mut);font-size:.85em'>[57.3, 65.1]</span></td><td class="n ">+0.8 pts <span style='color:var(--mut);font-size:.85em'>[-2.5, +4.2]</span></td><td class="n ">3,425</td><td class="n ">53 / 48</td></tr><tr><td class="">verifier-approved answers</td><td class="n ">59.9% <span style='color:var(--mut);font-size:.85em'>[55.9, 63.8]</span></td><td class="n ">-0.5 pts <span style='color:var(--mut);font-size:.85em'>[-3.7, +2.8]</span></td><td class="n ">3,435</td><td class="n ">49 / 52</td></tr><tr><td class="">expert-written examples</td><td class="n ">62.8% <span style='color:var(--mut);font-size:.85em'>[58.9, 66.8]</span></td><td class="n ">+2.3 pts <span style='color:var(--mut);font-size:.85em'>[-1.3, +6.0]</span></td><td class="n ">3,686</td><td class="n ">63 / 49</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">own past successes: 53 fixed − 48 broken = 5, / 599</td><td class="n">+0.8 points</td></tr><tr><td class="">verifier-approved answers: 49 fixed − 52 broken = -3, / 599</td><td class="n">-0.5 points</td></tr><tr><td class="">expert-written examples: 63 fixed − 49 broken = 14, / 599</td><td class="n">+2.3 points</td></tr><tr><td class="">extra tokens, expert memory: 3,686 / 3,117</td><td class="n">+18%</td></tr></table>
+<p>Look at the fixed and broken columns. Memory is not a gentle nudge. The expert memory changes the outcome of 112 questions to gain
+14. Examples help when the neighbour really needs the same query, and can mislead when it only shares words with
+the new question: the agent then copies a query of the wrong shape.</p>
+<div class="result"><span class="k">The result</span><p>Expert-written memory: <span class='key'>+2.3 pts <span style='color:var(--mut);font-size:.85em'>[-1.3, +6.0]</span></span>. The agent's own successes: <span class='key'>+0.8 pts <span style='color:var(--mut);font-size:.85em'>[-2.5, +4.2]</span></span>. All three intervals include zero: memory helps a little, and how good the notes are decides how much.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="labelfree">Part 5: Memory without labels</h2>
+<p>In production we rarely know which past answers were right. So, can the agent fill its notebook using only the verifier's opinion?</p>
+<p>The verifier from chapter 4 scored all 933 pool answers. We kept every answer it trusted (score ≥ 0.5).</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">answers the verifier trusted</td><td class="n">530</td></tr><tr><td class="">of those, actually correct: 530 × 0.742</td><td class="n">393</td></tr><tr><td class="">actually wrong: 530 − 393</td><td class="n">137</td></tr><tr><td class="">wrong notes per note: 137 / 530</td><td class="n">26%</td></tr><tr><td class="">test: 49 fixed − 52 broken</td><td class="n">-0.5 points</td></tr></table>
+<p class="key">One note in four was wrong, and the memory taught mistakes as often as fixes!</p>
+<figure class="meme"><img src="memes/meme_notes.png" alt="A notebook of notes to self, 393 right and 137 wrong"></figure>
+<p class="analogy">A notebook of “things that worked” is only as good as whoever decided what worked; if a quarter of the entries are wrong, the new hire copies the wrong ones too.</p>
+<p>Question 139 was lucky: the verifier-approved memory still got it right. On average it did not help. Memory without labels needs a better judge than ours.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="replay">Part 6: More examples, side by side</h2>
+<p>Test questions the agent got wrong without memory and right with the expert memory. The note on the right shows the three examples it was shown.</p>
+<div class="replay"><div class="bar"><b>Without and with memory (test questions): example 1 of 8 (all on the website)</b></div><div class="q"><b>california_schools</b> · Which active district has the highest average score in Reading?<br><span style="color:var(--mut);font-size:13px">Gold answer: Palo Alto Unified</span></div><div class="cols"><div class="col"><h4 style="color:#5C626F">no memory</h4><div class="turn">sql: SELECT s.District, AVG(ss.AvgScrRead) AS avg_reading_score FROM schools s JOIN satscores ss ON s.CDSCode = ss.cds WHERE s.StatusType = &#x27;Active&#x27; GROUP BY s.District ORDER BY avg_reading_score DESC LIMIT 10;</div><div class="obs">→ 10 row(s). Columns: District, avg_reading_score
+Santa Cruz County Office of Education | 638.0
+Palo Alto Unified | 634.33</div><div class="turn final">final: SELECT s.District FROM schools s JOIN satscores ss ON s.CDSCode = ss.cds WHERE s.StatusType = &#x27;Active&#x27; GROUP BY s.District ORDER BY AVG(ss.AvgScrRead) DESC LIMIT 1;</div><div class="obs">→ 1 row(s). Columns: District
+Santa Cruz County Office of Education</div><div class="verdict" style="color:#A8402F">✗ wrong</div></div><div class="col"><h4 style="color:#D400BC">with 3 retrieved examples</h4><div class="obs">shown 3 worked examples first: n: What is the phone number of the school that has the highest average score in  | n: For the school with the highest average score in Reading in the SAT test, wha | n: What is the telephone number for the school with the lowest average score in </div><div class="turn">sql: SELECT T1.District, T2.AvgScrRead FROM satscores AS T2 INNER JOIN schools AS T1 ON T2.cds = T1.CDSCode WHERE T1.StatusType = &#x27;Active&#x27; ORDER BY T2.AvgScrRead DESC LIMIT 10</div><div class="obs">→ 10 row(s). Columns: District, AvgScrRead
+Palo Alto Unified | 642
+ABC Unified | 639
+Fremont Union High | 639
+Los Gatos-Sa</div><div class="turn final">final: SELECT T1.District FROM satscores AS T2 INNER JOIN schools AS T1 ON T2.cds = T1.CDSCode WHERE T1.StatusType = &#x27;Active&#x27; ORDER BY T2.AvgScrRead DESC LIMIT 1</div><div class="obs">→ 1 row(s). Columns: District
+Palo Alto Unified</div><div class="verdict" style="color:#2F7D5C">✓ correct</div></div></div></div>
+
+<h2 class="part" id="honesty">Part 7: What this does not show</h2>
+<p><b>Our retrieval is the simplest possible.</b> Word overlap within the same database. Embedding retrieval, retrieving by SQL pattern, or writing lessons instead of
+raw examples (as ACE does) may do better.<br>
+<b>The memory is frozen at the pool.</b> A production memory grows with every answered question. Our test questions never write to it, so this understates a live
+system and overstates nothing.<br>
+<b>Gains do not add up with routing.</b> See the <a href="#router#stack">full stack</a>: the questions memory fixes are mostly ones the 235B also fixes.</p>
+<div class="think"><span class="k">Next</span><p>So far every method tried to make the 4B itself better. But we also have a 235B model that gets 67.8% on its own. What if, instead of improving the 4B, we learned <i>when to ask the bigger model</i>? That is chapter 3.</p></div>
+</section><section class="chapter" id="router"><p class="eyebrow">Chapter</p><h1 class="title" style="text-align:left">3 · Router: When should a cheap agent ask an expensive one?</h1><p class="tag" style="text-align:left;margin-left:0">Chapter 3. A contextual bandit decides, per question, whether the frozen 4B's answer is good enough or the question should go to a 235B model, trading accuracy against compute with one reward.</p>
+<div class="stats">
+<div class="stat"><div class="n">66.3%</div><div class="l">router at 0.51× the 235B's compute</div></div>
+<div class="stat"><div class="n">67.8%</div><div class="l">always the 235B, at 1.05× compute</div></div>
+<div class="stat"><div class="n">66.1%</div><div class="l">LinUCB bandit at 0.67× compute (partial feedback only)</div></div>
+<div class="stat"><div class="n">73.1%</div><div class="l">a perfect router, at 0.28× compute: the headroom</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>Why route at all? Two models that disagree</li><li>The architecture: a cascade and a bandit</li><li>Question 139 through the cascade, with its bill</li><li>How the bandit learns, by hand</li><li>The numbers on all 599 questions</li><li>Stacking: memory and prompt under the router</li><li>More examples</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="why">Part 1: Why route at all?</h2>
+<p class="lead">We have two models. A 4B that is cheap and right 60.4% of the time, and a 235B that is right 67.8% of the time at about
+7× the compute. Every question is a small bet: pay more for a better chance, or save the money. A router learns to place that bet question by question.</p>
+<p>So, first thing which comes to mind: if the 235B is better, why not always use it? Let us look at where the two models disagree on the 599 test questions.</p>
+<table class="calc"><tr><th>on the 599 test questions</th><th>count</th></tr><tr><td class="">both right</td><td class="n">330</td></tr><tr><td class="">only the 4B right</td><td class="n">32</td></tr><tr><td class="">only the 235B right</td><td class="n">76</td></tr><tr><td class="">both wrong</td><td class="n">161</td></tr><tr><td class="">a perfect router: (330 + 32 + 76) / 599</td><td class="n">73.1%</td></tr></table>
+<p>On 32 questions the cheap model is right and the expensive one wrong. A router that always knew which model to trust would score
+73.1%, above both models, and it would call the 235B only on the 76 questions where it is needed.</p>
+<p class="key">A perfect router beats the 235B by 5.3 points at 0.28× its compute!</p>
+<p>No real router knows the answers. But that number is the headroom: how much there is to learn.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="arch">Part 2: The architecture: a cascade and a bandit</h2>
+<figure><img class="concept" src="concepts/arch_router.svg" alt=""><figcaption><b>The cascade router.</b> Blue is the frozen 4B, the dashed box the 235B, grey the features, magenta the bandit that learns, amber the reward. The dashed amber arrows carry the reward back to the arm that was chosen, and only to it.</figcaption></figure>
+<p class="qline">What does compute mean here?</p>
+<p>We count compute as active parameters × tokens: 4.0 billion for the 4B, 22 billion for the 235B (a mixture of experts uses 22B of its 235B per token). We
+measure everything in units of <code>C</code> = 81,314, the average cost of one 235B answer on the pool. So "0.51× compute" means half of what always calling the
+235B would cost.</p>
+<p class="qline">What does the router see?</p>
+<p>In the simplest design, only the question: 24 numbers summarising its words (TF-IDF squeezed to 24 dimensions with an SVD), 11 for which database, 2 for the
+lengths of question and evidence, and a constant. In the <b>cascade</b> design the 4B answers first, and the router also sees 5 numbers about that attempt: did the
+final fail, did the harness fall back to the last query, how many turns, were there zero rows, and the verifier's score from chapter 4. 43 numbers in all.</p>
+<p class="qline">What is it rewarded for?</p>
+<p><code>reward = correct − λ × compute / C</code>. λ is the price we put on compute. At λ = 0 only accuracy counts, so the router learns to escalate whenever the 235B
+might help. At large λ every token hurts, and it learns to keep the 4B. Sweeping λ draws the whole cost-accuracy frontier.</p>
+<p class="qline">Who decides: a threshold or a bandit?</p>
+<p>We compare two deciders. The <b>threshold</b> is one number: escalate when the verifier's score is below τ, with τ chosen on the pool. The <b>bandit</b> is
+LinUCB (Li et al., 2010): it learns from all 43 features, one question at a time, seeing only the reward of the arm it chose. That is the situation in production:
+once a request went to the 4B, we do not also know what the 235B would have said. Learning under that restriction is what makes it reinforcement learning (a contextual
+bandit, the one-step case) rather than plain classification.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 3: Question 139 through the cascade</h2>
+<p>Let us take our running question. The 4B answers first, exactly as in chapter 0, and gets it wrong. Then the verifier reads that trajectory:</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">verifier score of the 4B's answer</td><td class="n">3.3e-05</td></tr><tr><td class="">threshold τ at λ = 0.1 (chosen on the pool)</td><td class="n">0.015</td></tr><tr><td class="">3.3e-05 &lt; 0.015</td><td class="n">escalate</td></tr></table>
+<div class="trace"><div class="th"><b>Qwen3-235B, after escalation</b><span>4 turns · 4,783 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT * FROM card LIMIT 10;</code><br><span class="obs">→ 10 rows, columns card_id, disp_id, type, issued</span></li><li><code>sql: SELECT * FROM disp LIMIT 10;</code><br><span class="obs">→ 10 rows, columns disp_id, client_id, account_id, type</span></li><li><code>sql: SELECT COUNT(*) FROM card JOIN disp ON card.disp_id = disp.disp_id WHERE card.type = &#x27;gold&#x27; AND disp.type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card JOIN disp ON card.disp_id = disp.disp_id WHERE card.type = &#x27;gold&#x27; AND disp.type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<p>The 235B does what a careful analyst does: it looks at <code>card</code>, then at <code>disp</code>, sees that they share <code>disp_id</code>, and joins them. 88, correct.
+Now the bill:</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">4B: 4.0 × 3,994 tokens</td><td class="n">15,976</td></tr><tr><td class="">235B: 22 × 4,783 tokens</td><td class="n">105,226</td></tr><tr><td class="">cascade: (15,976 + 105,226) / 81,314</td><td class="n">1.49 C</td></tr><tr><td class="">reward if we had kept the 4B: 0 − 0.1 × 0.196</td><td class="n">-0.020</td></tr><tr><td class="">reward for escalating: 1 − 0.1 × 1.49</td><td class="n">0.851</td></tr></table>
+<p class="key">Escalating question 139 cost 1.49× an average 235B call, and was still worth 0.87 reward more than keeping the wrong answer!</p>
+<p>On this question the 235B used more tokens than its average, so the cascade cost more than calling the 235B directly. A router only pays off on average, when
+most questions stay with the cheap model.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="linucb">Part 4: How the bandit learns, by hand</h2>
+<p>The threshold needs both models' answers labelled on every pool question to choose τ. The bandit does not. So how does it learn from one arm at a time? Let us shrink
+it to something we can do on paper: two features, <code>x = [1, s]</code>, a constant and the verifier score <code>s</code>. Each arm keeps a 2 × 2 matrix
+<code>A</code> (starting at the identity) and a vector <code>b</code> (starting at zero). Its estimate is <code>θ = A⁻¹ b</code>, and its score for a new question is the
+estimate plus an uncertainty bonus:</p>
+<p style="text-align:center"><code>score = θ · x + α √(xᵀ A⁻¹ x)</code>, with α = 0.5</p>
+<h3 class="phase">Step 1: the keep arm sees two questions</h3>
+<p>Say the router kept the 4B on two questions. Keeping costs about 0.15 C, the 4B's average. One question had <code>s = 1</code> and was right (reward 1 − 0.1 × 0.15 = 0.985), the other had <code>s = 0</code> and was wrong
+(reward −0.015).</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">A = I + [1,1][1,1]ᵀ + [1,0][1,0]ᵀ</td><td class="n">[[3, 1], [1, 2]]</td></tr><tr><td class="">b = 0.985·[1, 1] − 0.015·[1, 0]</td><td class="n">[0.970, 0.985]</td></tr><tr><td class="">A⁻¹ = (1/5)·[[2, −1], [−1, 3]]</td><td class="n">[[0.4, −0.2], [−0.2, 0.6]]</td></tr><tr><td class="">θ = A⁻¹ b</td><td class="n">[0.191, 0.397]</td></tr></table>
+<h3 class="phase">Step 2: question 139 arrives, with s ≈ 0</h3>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">keep: estimate θ · [1, 0]</td><td class="n">0.191</td></tr><tr><td class="">keep: bonus 0.5 × √0.4</td><td class="n">0.316</td></tr><tr><td class="">keep: score</td><td class="n">0.507</td></tr><tr><td class="">escalate (never tried): estimate 0, bonus 0.5 × √1</td><td class="n">0.500</td></tr></table>
+<p>After two questions the bandit would <i>keep</i> the wrong answer, by a hair: 0.507 against 0.500. With only two points, the identity in
+<code>A</code> still pulls the estimate towards zero, so it has not yet learned that low scores mean wrong answers.</p>
+<h3 class="phase">Step 3: one escalation teaches the other arm</h3>
+<p>Suppose the next low-score question is escalated and the 235B gets it right, with the same bill as question 139: reward 1 − 0.1 × 1.49 = 0.851.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">escalate: A = I + [1,0][1,0]ᵀ</td><td class="n">[[2, 0], [0, 1]]</td></tr><tr><td class="">escalate: θ = A⁻¹ · 0.851·[1, 0]</td><td class="n">[0.425, 0]</td></tr><tr><td class="">escalate: score at s = 0: 0.425 + 0.5 × √0.5</td><td class="n">0.779</td></tr><tr><td class="">keep: score at s = 0 (unchanged)</td><td class="n">0.507</td></tr></table>
+<p class="key">One observation later, escalating scores 0.779 against 0.507: the bandit now sends low-score questions up!</p>
+<p>The bonus is what makes it explore: an arm that has seen few questions like this one gets a large bonus and is tried, and the bonus shrinks as <code>A</code> fills up.
+The real router does exactly this with 43 features, over the 933 pool questions in 20 random orders, and is then frozen and scored on test.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="numbers">Part 5: The numbers on all 599 questions</h2>
+<p>Let us start with the simple decider, the verifier threshold at λ = 0.1 (τ = 0.015), and follow every question.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">escalated (score &lt; 0.015)</td><td class="n">167 questions</td></tr><tr><td class="">  of those, the 4B was already right</td><td class="n">44</td></tr><tr><td class="">  of those, the 235B is right</td><td class="n">79</td></tr><tr><td class="">kept with the 4B</td><td class="n">432 questions</td></tr><tr><td class="">  of those, the 4B is right</td><td class="n">318</td></tr><tr><td class="">accuracy: (318 + 79) / 599</td><td class="n">66.3%</td></tr><tr><td class="">same thing as a change: 79 gained − 44 given up = 35</td><td class="n">60.4% + 5.8 points</td></tr><tr><td class="">compute: 4B on all 0.153 + 235B on 167 0.352</td><td class="n">0.51 C</td></tr></table>
+<div class="result"><span class="k">The result</span><p>The router scores <span class='key'>66.3%</span> at <span class='key'>0.51×</span> the compute of always calling the 235B, which scores 67.8% at 1.05×. Within 1.5 points of the big model, for half its compute!</p></div>
+<figure class="meme"><img src="memes/meme_escalate.png" alt="The 4B sent 167 questions to the 235B and had already solved 44 of them"></figure>
+<p class="analogy">An intern who asks the senior colleague whenever they feel unsure gets most hard cases right, but sometimes interrupts the senior with a case they had already solved.</p>
+<figure><img src="figures/router_frontier.png" alt=""><figcaption><b>Each line is one router design; each dot one value of λ.</b> The grey dashed line is a random split between the models; any curve above it is learning something. Bandit points average 20 runs over different orders of the 933 pool questions.</figcaption></figure>
+<table><tr><th>router</th><th>test accuracy</th><th>compute</th><th>sent to 235B</th><th>vs random mix at same compute</th></tr><tr><td class="">always the 4B</td><td class="n ">60.4%</td><td class="n ">0.15</td><td class="n ">0%</td><td class="n ">—</td></tr><tr><td class="">always the 235B</td><td class="n ">67.8%</td><td class="n ">1.05</td><td class="n ">100%</td><td class="n ">—</td></tr><tr><td class="">bandit, sees the question only (λ = 0.05)</td><td class="n ">65.5%</td><td class="n ">0.65</td><td class="n ">58%</td><td class="n ">+1.0 pts</td></tr><tr><td class="">bandit cascade: 4B first, then decides (λ = 0.05)</td><td class="n win">66.1%</td><td class="n ">0.67</td><td class="n ">47%</td><td class="n ">+1.5 pts</td></tr><tr><td class="">bandit cascade (λ = 0.1)</td><td class="n ">64.9%</td><td class="n ">0.56</td><td class="n ">38%</td><td class="n ">+1.1 pts</td></tr><tr><td class="">cascade + 4 extra 4B samples as a signal (λ = 0.05)</td><td class="n lose">65.8%</td><td class="n ">1.25</td><td class="n ">44%</td><td class="n ">-3.7 pts</td></tr><tr><td class="">verifier threshold (λ = 0.1, needs full labels)</td><td class="n win">66.3%</td><td class="n ">0.51</td><td class="n ">28%</td><td class="n ">+3.0 pts</td></tr><tr><td class="">full stack: memory + verifier threshold</td><td class="n win">66.1%</td><td class="n ">0.51</td><td class="n ">26%</td><td class="n ">+2.7 pts</td></tr><tr><td class="">oracle router (knows the answers)</td><td class="n ">73.1%</td><td class="n ">0.28</td><td class="n ">—</td><td class="n ">+11.7 pts</td></tr></table>
+<p class="qline">Why does the simple threshold beat the bandit?</p>
+<p>The bandit reaches 66.1% at 0.67×; the threshold gets 66.3% at 0.51×. But the
+threshold was tuned with <i>both</i> models' answers labelled on every pool question. The bandit only ever saw the arm it chose. The gap is the price of partial
+feedback, and it tells us something practical: if you can afford to label both arms on a few hundred calibration questions, do it.</p>
+<p>And the router is only as good as what it can see. A ridge regression that sees every arm's reward (full information) does no better than the bandit. The single
+most useful feature is the verifier's score, which is why chapter 4 is about building that verifier.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="stack">Part 6: Stacking: memory and prompt under the router</h2>
+<p>The natural question after four chapters: put the pieces together. We pick the best 4B setup by <i>pool</i> accuracy (memory with expert-written examples,
+61.5% on the pool), score its answers with the verifier, tune the escalation threshold on the pool, and only then look at test.</p>
+<figure><img src="figures/stack_frontier.png" alt=""><figcaption><b>Stacking memory and the Claude-evolved prompt under the router.</b> Each point is a different price on compute (λ); thresholds are chosen on the pool.</figcaption></figure>
+<p>The stack reaches 66.1% at 0.51× the 235B's compute, sending 26% of questions to it. Against always calling the 235B
+(67.8%) the difference is -1.7 pts <span style='color:var(--mut);font-size:.85em'>[-4.3, +1.0]</span>: indistinguishable at this sample size, for half the compute. But it is not better than routing the plain 4B.</p>
+<p class="qline">Why do the gains not add up?</p>
+<p>Because they fix the same questions. Memory mostly fixes questions where the 4B lacked a join or a value format, and those are exactly the questions where the
+235B already succeeds and the router already escalates. And the verifier, trained on plain-4B answers, ranks memory-assisted answers less well (AUC 0.73–0.75
+against 0.80), so the trigger itself gets worse.</p><p><b>The same holds for the Claude-evolved prompt.</b> On its own it is the best 4B setup (63.1%); under the router it reaches
+66.3% at 0.66× compute
+(-1.5 pts <span style='color:var(--mut);font-size:.85em'>[-4.2, +1.2]</span> against always calling the 235B), and its long prompt makes every 4B call more expensive. We did not pick it by pool accuracy,
+because GEPA tuned it on 600 of the 933 pool questions.</p><p class="key">Cheap wins overlap. Measure the combination; do not add up the parts!</p>
+
+<h2 class="part" id="replay">Part 7: More examples</h2>
+<p>Test questions where the verifier doubted the 4B, the router escalated, and the 235B got it right.</p>
+<div class="replay"><div class="bar"><b>Escalations that paid off (test questions): example 1 of 8 (all on the website)</b></div><div class="q"><b>california_schools</b> · What is the free rate for students between the ages of 5 and 17 at the school run by Kacey Gibson?<br><span style="color:var(--mut);font-size:13px">Gold answer: 0.20174165457184326</span></div><div class="cols"><div class="col"><h4 style="color:#5C626F">frozen 4B (low verifier score)</h4><div class="obs">verifier score 0.0042 is below the threshold 0.015: escalate</div><div class="obs">… 3 exploratory turns omitted …</div><div class="turn final">final: SELECT `Percent (%) Eligible Free (Ages 5-17)` FROM frpm WHERE `School Name` LIKE &#x27;%Gibson%&#x27;</div><div class="obs">→ 3 row(s). Columns: Percent (%) Eligible Free (Ages 5-17)
+0.337890625
+0.829443447037702
+0.504091653027823</div><div class="verdict" style="color:#A8402F">✗ wrong</div></div><div class="col"><h4 style="color:#D400BC">escalated to the 235B</h4><div class="obs">the 235B answers the same question</div><div class="obs">… 2 exploratory turns omitted …</div><div class="turn final">final: SELECT CAST(frpm.`Free Meal Count (Ages 5-17)` AS REAL) / frpm.`Enrollment (Ages 5-17)` AS free_rate FROM frpm JOIN schools ON frpm.CDSCode = schools.CDSCode WHERE schools.AdmLName1 = &#x27;Gibson&#x27; AND schools.AdmFName1 = &#x27;Kacey&#x27;;</div><div class="obs">→ 1 row(s). Columns: free_rate
+0.20174165457184326</div><div class="verdict" style="color:#2F7D5C">✓ correct</div></div></div></div>
+
+<h2 class="part" id="honesty">Part 8: What this does not show</h2>
+<p><b>Compute is not dollars.</b> Real prices, batching and latency can reorder the chart. A cascade also adds latency: the escalated questions wait for two models.<br>
+<b>Extra samples did not pay.</b> Four more 4B samples to measure agreement cost 0.6× a 235B call before any routing happens, and the router did worse.<br>
+<b>Two arms only.</b> LinUCB extends to many models and tools directly; we did not test it.<br>
+<b>Offline, not online.</b> Our bandit learned from logged outcomes replayed in random orders. A live router learns while it serves, so early mistakes cost real users.</p>
+<div class="think"><span class="k">Next</span><p>So, the single most useful signal for routing was a learned judge of the 4B's answer. Where does that judge come from, and how good is it? That is chapter 4.</p></div>
+</section><section class="chapter" id="verifier"><p class="eyebrow">Chapter</p><h1 class="title" style="text-align:left">4 · Verifier: How do we know which of eight answers to trust?</h1><p class="tag" style="text-align:left;margin-left:0">Chapter 4. A small model trained on the agent's own past trajectories learns to predict which answers are correct: a learned reward model used at inference.</p>
+<div class="stats">
+<div class="stat"><div class="n">61.1%</div><div class="l">majority vote over 8 samples (test)</div></div>
+<div class="stat"><div class="n">63.6%</div><div class="l">verifier-weighted vote over the same 8 (Qwen3-1.7B)</div></div>
+<div class="stat"><div class="n">0.80</div><div class="l">verifier AUC on test trajectories (0.5 = chance)</div></div>
+<div class="stat"><div class="n">68.3%</div><div class="l">ceiling: one of the 8 samples is right</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>Why sample eight times?</li><li>The architecture: a judge with one output</li><li>Question 139: eight answers, eight scores</li><li>Measuring a judge: AUC by hand</li><li>The numbers on all 599 questions</li><li>More examples</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="why">Part 1: Why sample eight times?</h2>
+<p class="lead">Ask the 4B the same question eight times, with a little randomness (temperature 0.8), and on 68.3% of test questions at least one of the eight answers is
+right. That is more often than the 235B gets it right on its first try (67.8%). The problem is knowing which one.</p>
+<p>So, first thing which comes to mind: take a vote. The answer most samples agree on wins. That helps a little, from 59.3% for one sample to
+61.1%. But a small model is often confidently wrong in the same way several times, and then the crowd is wrong together.</p>
+<p>The fix is to learn a judge. A <b>verifier</b> reads one finished trajectory and predicts the probability that it is correct. In reinforcement-learning terms it is a
+<b>learned reward model</b>: a model of the reward that can be evaluated without the correct answer. Here we use it at inference time, never to train the 4B.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="arch">Part 2: A judge with one output</h2>
+<figure><img class="concept" src="concepts/arch_verifier.svg" alt=""><figcaption><b>The verifier.</b> Magenta is what learns: a Qwen3 model whose final layer is replaced by a single number. Amber is the training data, which comes for free from the reward. The cross-fitting scheme on the right makes sure no trajectory is ever scored by a model that trained on it.</figcaption></figure>
+<p class="qline">What does the verifier read?</p>
+<p>One trajectory, written as plain text: the question, the evidence, the database name, the agent's final SQL (and whether it came from a real final or the fallback),
+the result preview it got, and how many turns it took. At most 1,024 tokens.</p>
+<p class="qline">What is inside?</p>
+<p>Qwen3-1.7B (we also tried 0.6B). A language model normally ends in a layer that scores every word in its vocabulary. We replace that layer with a single linear unit
+that reads the last token's 2,048 numbers and outputs one number. A sigmoid turns it into a probability between 0 and 1. All weights are fine-tuned.</p>
+<p class="qline">Where do the labels come from?</p>
+<p>From the reward we already compute. We sampled the 4B 8 times on each of the 933 pool questions: 7,464 trajectories, each labelled 1 or 0 by the row
+comparison. No human labels anything.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">right answers in the training data</td><td class="n">57.4%</td></tr><tr><td class="">positive weight = wrong share / right share = 0.426 / 0.574</td><td class="n">0.74</td></tr></table>
+<p>Right answers are slightly more common than wrong ones, so each right answer counts 0.74 in the loss (binary cross-entropy) and each wrong one 1.
+That keeps the verifier from learning "say yes" as a shortcut. Two epochs, learning rate 2e-5, batch 16.</p>
+<p class="qline">How do we score pool trajectories without cheating?</p>
+<p>By cross-fitting. Split the pool questions into two folds. A model trained on fold B scores fold A, a model trained on fold A scores fold B. So every pool score
+comes from a model that never saw that question. A third model, trained on the whole pool, scores the test questions. This matters because the router in chapter 3
+tuned its threshold on pool scores: if those scores came from a model that had memorised the answers, the threshold would be far too trusting.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 3: Question 139: eight answers, eight scores</h2>
+<p>Let us take our running question and look at all eight samples, with the score the verifier gave each:</p>
+<table class="calc"><tr><th>sample</th><th>how it joined</th><th>answer</th><th>right?</th><th>verifier score</th></tr><tr><td class="">0</td><td class="">JOIN on disp_id</td><td class="">88</td><td class="">✓</td><td class="n">1.00</td></tr><tr><td class="">1</td><td class="">JOIN on disp_id</td><td class="">88</td><td class="">✓</td><td class="n">1.00</td></tr><tr><td class="">2</td><td class="">type = 'gold' AND type = 'OWNER'</td><td class="">0</td><td class="">✗</td><td class="n">3.1e-05</td></tr><tr><td class="">3</td><td class="">JOIN on disp_id</td><td class="">88</td><td class="">✓</td><td class="n">1.00</td></tr><tr><td class="">4</td><td class="">JOIN on card_id = disp_id (wrong key)</td><td class="">68</td><td class="">✗</td><td class="n">1.00</td></tr><tr><td class="">5</td><td class="">JOIN on disp_id</td><td class="">88</td><td class="">✓</td><td class="n">1.00</td></tr><tr><td class="">6</td><td class="">EXISTS subquery</td><td class="">88</td><td class="">✓</td><td class="n">0.22</td></tr><tr><td class="">7</td><td class="">type = 'gold' AND type = 'OWNER'</td><td class="">0</td><td class="">✗</td><td class="n">3.1e-05</td></tr></table>
+<p>Five samples find a correct query (four joins and one <code>EXISTS</code>), two repeat the impossible filter from chapter 0, and one joins on the wrong key,
+<code>card_id = disp_id</code>, which happens to produce 68 rows.</p>
+<table class="calc"><tr><th>rule</th><th>tally</th></tr><tr><td class="">majority vote: “88”</td><td class="n">5 votes</td></tr><tr><td class="">majority vote: “0”</td><td class="n">2 votes</td></tr><tr><td class="">majority vote: “68”</td><td class="n">1 vote</td></tr><tr><td class="">weighted vote: “88”: sum of scores</td><td class="n">4.22</td></tr><tr><td class="">weighted vote: “68”: sum of scores</td><td class="n">1.00</td></tr><tr><td class="">weighted vote: “0”: sum of scores</td><td class="n">0.00</td></tr></table>
+<p>Both rules pick 88 here. On this question the crowd was already right. But look at sample 4: a wrong answer, a wrong join, and a score of
+1.00. And sample 6, a correct <code>EXISTS</code> query, gets only 0.22: the verifier has seen far more joins than <code>EXISTS</code> clauses.</p>
+<p class="key">The verifier was 100% sure about an answer that was off by 20!</p>
+<figure class="meme"><img src="memes/meme_judge.png" alt="A judge holds up a 1.00 score card for a wrong answer of 68"></figure>
+<p class="analogy">A reviewer who has read thousands of reports learns what a correct one usually looks like, and is fooled by one that looks right but used the wrong key.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="auc">Part 4: Measuring a judge: AUC by hand</h2>
+<p>How do we say how good a judge is, with one number? The usual answer is AUC: the probability that a random right answer gets a higher score than a random wrong one.
+0.5 is a coin flip, 1.0 is perfect. Let us compute it for question 139's eight samples.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">right answers × wrong answers: 5 × 3</td><td class="n">15 pairs</td></tr><tr><td class="">pairs where the right answer scores higher (ties count ½)</td><td class="n">12</td></tr><tr><td class="">AUC on question 139: 12 / 15</td><td class="n">0.80</td></tr><tr><td class="">AUC over all test trajectories (Qwen3-1.7B)</td><td class="n">0.80</td></tr></table>
+<p>Every right answer beats the two impossible-filter answers (scores near 0). Against the wrong-key answer, most right answers lose or tie. That one confident
+mistake costs this question its perfect score, and over the whole test set the story is the same: a good judge, fooled by answers that look right.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="numbers">Part 5: The numbers on all 599 questions</h2>
+<figure><img src="figures/verifier_bestofn.png" alt=""><figcaption><b>The green dots are the ceiling, the grey line the plain vote.</b> Same 8 samples per question in every curve; only the picking rule differs.</figcaption></figure>
+<table><tr><th>picking rule</th><th>test accuracy</th><th>compute (1 = one 235B call)</th></tr><tr><td class="">one sample (temperature 0.8)</td><td class="n ">59.3% <span style='color:var(--mut);font-size:.85em'>[55.3, 63.3]</span></td><td class="n ">0.16</td></tr><tr><td class="">majority vote over 8 samples</td><td class="n ">61.1% <span style='color:var(--mut);font-size:.85em'>[57.1, 64.9]</span></td><td class="n ">1.25</td></tr><tr><td class="">Qwen3-0.6B verifier: its top pick</td><td class="n ">62.3% <span style='color:var(--mut);font-size:.85em'>[58.6, 66.3]</span></td><td class="n ">1.25</td></tr><tr><td class="">Qwen3-0.6B verifier: weighted vote</td><td class="n ">63.3% <span style='color:var(--mut);font-size:.85em'>[59.4, 66.9]</span></td><td class="n ">1.25</td></tr><tr><td class="">Qwen3-1.7B verifier: its top pick</td><td class="n ">63.8% <span style='color:var(--mut);font-size:.85em'>[60.1, 67.9]</span></td><td class="n ">1.25</td></tr><tr><td class="">Qwen3-1.7B verifier: weighted vote</td><td class="n win">63.6% <span style='color:var(--mut);font-size:.85em'>[59.8, 67.6]</span></td><td class="n ">1.25</td></tr><tr><td class="">oracle: any of the 8 is right</td><td class="n ">68.3% <span style='color:var(--mut);font-size:.85em'>[64.4, 71.8]</span></td><td class="n ">—</td></tr><tr><td class="">235B, one greedy answer</td><td class="n ">67.8% <span style='color:var(--mut);font-size:.85em'>[64.1, 71.6]</span></td><td class="n ">1.05</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">one sample: 355 / 599</td><td class="n">59.3%</td></tr><tr><td class="">majority vote: 366 / 599</td><td class="n">61.1%</td></tr><tr><td class="">verifier-weighted vote: 381 / 599</td><td class="n">63.6%</td></tr><tr><td class="">weighted − vote: (381 − 366) / 599</td><td class="n">+2.5 points</td></tr><tr><td class="">ceiling: 409 / 599</td><td class="n">68.3%</td></tr><tr><td class="">compute of 8 samples: 101,682 / 81,314</td><td class="n">1.25 C</td></tr></table>
+<div class="result"><span class="k">The result</span><p>On the same 8 samples, the verifier-weighted vote beats the plain vote by <span class='key'>+2.5 pts <span style='color:var(--mut);font-size:.85em'>[+0.7, +4.3]</span></span>. Both verifier sizes rank trajectories almost equally well (test AUC Qwen3-0.6B 0.798, Qwen3-1.7B 0.802).</p></div>
+<p class="qline">So should we always sample eight times?</p>
+<p>No. Eight 4B samples cost 1.25× a 235B call and still score below the 235B. Best-of-N makes sense when a bigger model is not an option, for instance when data must
+stay on a small on-premise model. The verifier's best use on this site was elsewhere: judging <i>one</i> answer is far cheaper than producing eight, and as the
+router's escalation trigger it gave 66.3% at 0.51× compute (<a href="#router">chapter 3</a>). As a filter for what to remember it was
+not good enough (<a href="#memory">chapter 2</a>).</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="replay">Part 6: More examples</h2>
+<p>Test questions where the majority was wrong and the verifier-weighted vote was right. The note under each column says how many samples agreed and how much
+verifier score they collected.</p>
+<div class="replay"><div class="bar"><b>Majority vote vs verifier-weighted vote (test questions): example 1 of 8 (all on the website)</b></div><div class="q"><b>california_schools</b> · Give the names of the schools with the percent eligible for free meals in K-12 is more than 0.1 and test takers whose test score is greater than or equal to 1500?<br><span style="color:var(--mut);font-size:13px">Gold answer: Clovis North High; Clovis West High; Buchanan High … (1068 rows)</span></div><div class="cols"><div class="col"><h4 style="color:#5C626F">majority vote picks</h4><div class="obs">5 of 8 samples returned these rows; summed verifier score 0.0003</div><div class="obs">… 4 exploratory turns omitted …</div><div class="turn final">final: SELECT DISTINCT f.`School Name` FROM frpm f JOIN satscores s ON f.CDSCode = s.cds WHERE f.`Percent (%) Eligible Free (K-12)` &gt; 0.1 AND s.NumGE1500 &gt;= 1500;</div><div class="obs">→ 0 row(s). Columns: School Name</div><div class="verdict" style="color:#A8402F">✗ wrong</div></div><div class="col"><h4 style="color:#D400BC">verifier-weighted vote picks</h4><div class="obs">3 of 8 samples returned these rows; summed verifier score 0.0067</div><div class="obs">… 3 exploratory turns omitted …</div><div class="turn final">final: SELECT DISTINCT f.`School Name` FROM frpm f JOIN satscores s ON f.CDSCode = s.cds WHERE f.`Percent (%) Eligible Free (K-12)` &gt; 0.1 AND s.NumGE1500 &gt; 0;</div><div class="obs">→ 999 row(s). Columns: School Name
+Clovis North High
+Clovis West High
+Buchanan High
+Clovis East High
+Clovis High
+Coalinga </div><div class="verdict" style="color:#2F7D5C">✓ correct</div></div></div></div>
+
+<h2 class="part" id="honesty">Part 7: What this does not show</h2>
+<p><b>The scores are overconfident.</b> Most trajectories score near 0 or 1 (median 0.99). Read them as a ranking; calibrate them before treating them as
+probabilities.<br>
+<b>It degrades off-distribution.</b> Trained on plain-4B answers, it ranks memory-assisted answers less well (AUC 0.73–0.75). Retrain it when the agent changes.<br>
+<b>It judges looks, not truth.</b> Sample 4 shows it: a well-formed join on the wrong key scores like a correct one. A verifier that could run a second,
+independent query would catch more of these.</p>
+<div class="think"><span class="k">Next</span><p>So far the 4B's weights never changed. Every chapter improved the system around it. Now the obvious question from any audience: what if we simply trained the 4B on its own good answers? That is chapter 5.</p></div>
+</section><section class="chapter" id="weights"><p class="eyebrow">Chapter</p><h1 class="title" style="text-align:left">5 · Weights: What if we could train the weights after all?</h1><p class="tag" style="text-align:left;margin-left:0">Chapter 5. The reference point: fine-tune a LoRA adapter on the agent's own rewarded attempts, and compare with the training-free methods.</p>
+<div class="stats">
+<div class="stat"><div class="n">61.8%</div><div class="l">4B + LoRA trained on its own rewarded attempts (test)</div></div>
+<div class="stat"><div class="n">+1.3 pts</div><div class="l">vs the frozen 4B, same harness and prompt</div></div>
+<div class="stat"><div class="n">66.1M</div><div class="l">new weights trained, 1.6% of the model</div></div>
+<div class="stat"><div class="n">14 min</div><div class="l">training time on one H100</div></div>
+</div>
+<div class="parts"><b>In this chapter</b><ol><li>The idea: train only on what the reward approved</li><li>The data funnel, counted</li><li>LoRA by hand: how many weights do we train?</li><li>Question 139 with the adapter</li><li>The numbers on all 599 questions</li><li>What this does not show</li></ol></div>
+
+<h2 class="part" id="idea">Part 1: Train only on what the reward approved</h2>
+<p class="lead">Every chapter so far kept the model frozen. The obvious question from any audience: how does all of that compare with just training the model? This
+chapter answers it with the simplest form of reinforcement learning on weights.</p>
+<p>The idea fits in one sentence: sample the agent many times, keep only the attempts the reward approved, and fine-tune the model to imitate them. It is called
+<b>rejection-sampling fine-tuning</b> or expert iteration (STaR and ReST are versions of it). It is policy improvement with a 0/1 reward and no value function, and it is
+close to what managed "reinforcement fine-tuning" services do.</p>
+<figure><img class="concept" src="concepts/arch_lora.svg" alt=""><figcaption><b>Rejection-sampling fine-tuning with LoRA.</b> Amber is the filter the reward applies, magenta the small adapter that learns, blue the frozen weights underneath. The adapter is added on top of every attention and MLP matrix of the 4B.</figcaption></figure>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="data">Part 2: The data funnel, counted</h2>
+<p>We already have 8 samples per pool question from chapter 4, plus the greedy answer from chapter 0. So, no new rollouts are needed. Let us count what survives the filter:</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">pool questions × attempts: 933 × 9</td><td class="n">8,397 attempts</td></tr><tr><td class="">questions with at least one rewarded attempt</td><td class="n">614</td></tr><tr><td class="">share of the pool we can learn from: 614 / 933</td><td class="n">65.8%</td></tr><tr><td class="">questions with no rewarded attempt: 933 − 614</td><td class="n">319</td></tr><tr><td class="">keep at most 2 distinct correct queries per question</td><td class="n">941 conversations</td></tr></table>
+<p>Two things are worth noticing. The 319 questions the agent never solved contribute nothing: rejection sampling can only sharpen what the agent
+already does sometimes. And we cap each question at 2 examples, so the easy questions (solved 9 times out of 9) do not drown out the rest.</p>
+<p>Each kept conversation is replayed exactly: system prompt, schema, question, every query, every result, the final. The loss counts only the tokens the agent
+wrote. The schema and the results are context the model reads but is not trained to produce.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="lora">Part 3: LoRA by hand: how many weights do we train?</h2>
+<p>Fine-tuning all 4 billion weights would need several GPUs and a new 8 GB checkpoint per update. LoRA (Hu et al., 2021) freezes every original matrix <code>W</code>
+and learns a small correction next to it: two thin matrices <code>B</code> and <code>A</code> whose product has the same shape as <code>W</code>.</p>
+<p style="text-align:center"><code>y = W·x + B·(A·x)</code>, where <code>A</code> is r × (input size) and <code>B</code> is (output size) × r, with rank r = 32.</p>
+<p>Let us take an example: the query projection of one attention layer. It maps the hidden size 2,560 to 32 heads × 128 = 4,096.</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">W: 4,096 × 2,560</td><td class="n">10,485,760 frozen weights</td></tr><tr><td class="">A: 32 × 2,560</td><td class="n">81,920</td></tr><tr><td class="">B: 4,096 × 32</td><td class="n">131,072</td></tr><tr><td class="">new weights in this matrix: 32 × (2,560 + 4,096)</td><td class="n">212,992</td></tr><tr><td class="">as a share of W: 212,992 / 10,485,760</td><td class="n">2.0%</td></tr></table>
+<p>Now all seven matrices of one layer. Keys and values are smaller (8 heads × 128 = 1,024); the MLP matrices are larger (9,728).</p>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">q_proj: 32 × (2,560 + 4,096)</td><td class="n">212,992</td></tr><tr><td class="">k_proj: 32 × (2,560 + 1,024)</td><td class="n">114,688</td></tr><tr><td class="">v_proj: 32 × (2,560 + 1,024)</td><td class="n">114,688</td></tr><tr><td class="">o_proj: 32 × (4,096 + 2,560)</td><td class="n">212,992</td></tr><tr><td class="">gate_proj: 32 × (2,560 + 9,728)</td><td class="n">393,216</td></tr><tr><td class="">up_proj: 32 × (2,560 + 9,728)</td><td class="n">393,216</td></tr><tr><td class="">down_proj: 32 × (9,728 + 2,560)</td><td class="n">393,216</td></tr><tr><td class="">one layer</td><td class="n">1,835,008</td></tr><tr><td class="">all 36 layers: 36 × 1,835,008</td><td class="n">66,060,288</td></tr><tr><td class="">share of the model: 66.1M / 4,022M</td><td class="n">1.6%</td></tr></table>
+<p class="key">We train 66.1 million weights, 1.6% of the model, and the other 98.4% never move!</p>
+<p>Training: 941 conversations × 2 epochs / 16 per step = 117.6 → 118 steps,
+learning rate 0.0001, 813 seconds (13.6 minutes) on one H100. vLLM serves the adapter on top of the unchanged base model,
+so the harness does not change at all.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="example">Part 4: Question 139 with the adapter</h2>
+<p>Let us take our running question one last time.</p>
+<div class="trace"><div class="th"><b>Frozen 4B (chapter 0)</b><span>4 turns · 3,994 tokens · <span class="v no">✗ reward 0</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li></ol></div>
+<div class="trace"><div class="th"><b>4B + LoRA adapter</b><span>5 turns · 6,993 tokens · <span class="v ok">✓ reward 1</span></span></div><ol><li><code>sql: SELECT COUNT(*) FROM card WHERE type = &#x27;gold&#x27; AND type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 0</span></li><li><code>sql: SELECT * FROM card LIMIT 10;</code><br><span class="obs">→ 10 rows, columns card_id, disp_id, type, issued</span></li><li><code>sql: SELECT * FROM disp LIMIT 10;</code><br><span class="obs">→ 10 rows, columns disp_id, client_id, account_id, type</span></li><li><code>sql: SELECT COUNT(*) FROM card JOIN disp ON card.disp_id = disp.disp_id WHERE card.type = &#x27;gold&#x27; AND disp.type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li><li class="final"><code>final: SELECT COUNT(*) FROM card JOIN disp ON card.disp_id = disp.disp_id WHERE card.type = &#x27;gold&#x27; AND disp.type = &#x27;OWNER&#x27;;</code><br><span class="obs">→ 1 row: 88</span></li></ol></div>
+<p>Turn 1 is the same impossible filter as before, and returns 0. But now the agent does what the 235B did in chapter 3: it looks at <code>card</code>, then at
+<code>disp</code>, sees the shared <code>disp_id</code>, and joins. 88, correct, at the cost of 5 turns and 6,993 tokens.</p>
+<p class="qline">Did it learn this question's answer?</p>
+<p>No. Its nearest pool neighbour, question 194, had 0 rewarded attempts out of 9, so it is not in the training data at all. What the training data does
+contain is 6 bank-database pool questions with a rewarded query touching both <code>card</code> and <code>disp</code>. The adapter learned a <i>habit</i>
+(look at both tables, then join on the shared key), from the agent's own successes.</p>
+<div class="think"><span class="k">Think about it</span><p>Compare with chapter 2. Memory handed the agent the answer pattern for this question and it finished in 2 turns. The adapter learned a general habit and needed 5. Memory knows more; the adapter generalises more cautiously.</p></div>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="numbers">Part 5: The numbers on all 599 questions</h2>
+<table><tr><th>same 4B base</th><th>test accuracy</th><th>vs frozen</th><th>tokens / question</th><th>fixed / broken</th></tr><tr><td class="">4B, seed prompt (frozen)</td><td class="n ">60.4% <span style='color:var(--mut);font-size:.85em'>[56.8, 64.1]</span></td><td class="n ">—</td><td class="n ">3,117</td><td class="n ">—</td></tr><tr><td class="">4B + LoRA, rejection-sampling fine-tuned</td><td class="n ">61.8% <span style='color:var(--mut);font-size:.85em'>[57.9, 65.8]</span></td><td class="n ">+1.3 pts <span style='color:var(--mut);font-size:.85em'>[-0.7, +3.3]</span></td><td class="n ">3,089</td><td class="n ">22 / 14</td></tr><tr><td class="">4B + Claude-evolved prompt (no weights)</td><td class="n ">63.1% <span style='color:var(--mut);font-size:.85em'>[59.3, 66.9]</span></td><td class="n ">+2.7 pts <span style='color:var(--mut);font-size:.85em'>[-0.3, +5.5]</span></td><td class="n ">8,624</td><td class="n ">48 / 32</td></tr><tr><td class="">4B + memory, expert-written examples (no weights)</td><td class="n ">62.8% <span style='color:var(--mut);font-size:.85em'>[58.9, 66.8]</span></td><td class="n ">+2.3 pts <span style='color:var(--mut);font-size:.85em'>[-1.3, +6.0]</span></td><td class="n ">3,686</td><td class="n ">63 / 49</td></tr></table>
+<table class="calc"><tr><th>Calculation</th><th>Result</th></tr><tr><td class="">adapter: 22 fixed − 14 broken = 8, / 599</td><td class="n">+1.3 points</td></tr><tr><td class="">questions it changed: 22 + 14</td><td class="n">36</td></tr><tr><td class="">questions memory (expert) changed: 63 + 49</td><td class="n">112</td></tr><tr><td class="">turns per question: frozen 2.46, adapter 2.46</td><td class="n">about the same</td></tr></table>
+<p>The adapter is the most conservative change on this site. It moved 36 questions, mostly in the right direction. Training on its own
+successes makes the agent more consistent at what it already does. It sees nothing it had not already produced, so we would not expect it to learn new facts about
+the databases, and it did not jump past the training-free methods.</p>
+<div class="result"><span class="k">The result</span><p>One round of training on 66 million weights: <span class='key'>+1.3 pts</span>. One sentence in the harness, chapter 0: <span class='key'>+34.2 points</span>. Both are real; one needed a GPU, a training stack and a redeploy!</p></div>
+<figure class="meme"><img src="memes/meme_weights.png" alt="Fine-tuning 66 million weights: +1.3 points. One sentence in the harness: +34.2 points"></figure>
+<p class="analogy">Sending a new hire on a course built from their own best work makes them more consistent; it does not teach them the database.</p>
+<div class="stars">* * * * *</div>
+
+<h2 class="part" id="honesty">Part 6: What this does not show</h2>
+<p><b>One round, small data.</b> 941 conversations, one iteration. Real reinforcement fine-tuning runs many rounds, or uses GRPO-style updates that also
+learn from failures. This is a floor for weight training, not a ceiling.<br>
+<b>It needs what the other methods do not.</b> Weight access, a training stack, and a redeploy for every update. With an API model you cannot do it at all, which is
+why the other chapters exist.<br>
+<b>It stacks.</b> Nothing stops you from routing, verifying and remembering on top of a fine-tuned model. We did not measure that combination.</p>
+<div class="think"><span class="k">Next</span><p>That completes the tour. Go back to the <a href="https://rl-enterprise-agents.vercel.app/index.html#overview">overview</a> to see every method on one cost-and-accuracy chart, and how question 139 fared under each.</p></div>
+</section>
+<footer><div class="wrap">Interactive replays of real agent trajectories, and every figure in higher resolution, are on the website. Every number in this report
+is produced by <code>analyze.py</code> and <code>build_site.py</code> from the Modal run files. Architecture diagrams carry no measurements; memes carry real numbers from the runs.</div></footer>
+</div></body></html>
